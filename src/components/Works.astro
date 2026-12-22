@@ -3,6 +3,7 @@
 import type { ContentEntry } from 'emdash';
 import { Image } from 'emdash/ui';
 import type { Home, Work } from '../../emdash-env';
+import Icon from './Icon.astro';
 interface Props { home: ContentEntry<Home>; works: ContentEntry<Work>[] }
 const { home, works } = Astro.props;
 const bangkokDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' });
@@ -24,7 +25,7 @@ const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > w
         <p class="meta"><time id="w-date"></time><span id="w-dur"></span></p>
         <h3 id="w-title"></h3>
         <p id="w-text"></p>
-        <a id="w-link" target="_blank" rel="noopener"></a>
+        <a class="btn dark" id="w-link" target="_blank" rel="noopener"><Icon name="facebook" /><Icon name="youtube" /><span></span></a>
       </div>
     </div>
 

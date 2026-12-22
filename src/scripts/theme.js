@@ -325,7 +325,7 @@ function show(i) {
   $('w-dur').textContent = mmss(+c.sec) + ' นาที';
   $('w-title').textContent = c.title;
   $('w-text').textContent = c.text;
-  $('w-link').href = c.video; $('w-link').textContent = 'เปิดใน ' + siteOf(c.video);
+  $('w-link').href = c.video; $('w-link').dataset.site = siteOf(c.video); $('w-link').lastElementChild.textContent = siteOf(c.video);
   $('count').textContent = `คลิป ${i + 1} จาก ${clips.length}`;
   if (!first) { const n = $('info'); n.classList.remove('swap'); void n.offsetWidth; n.classList.add('swap'); }
   clips[now]?.b.removeAttribute('aria-current');
