@@ -4,17 +4,20 @@ const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/* ---------- hero: scroll pulls the two halves apart ---------- */
-const hero = $('hero'), stage = hero.querySelector('.stage'), top_ = $('top');
-const fig = document.querySelector('.behind figure');
-const copyA = stage.querySelector('.a .copy'), copyB = stage.querySelector('.b .copy');
-let lastY = scrollY, queued = false;
+/* ---------- hero: scroll pulls the two words apart, scrolling back slams them together ---------- */
+const hero = $('hero'), stage = hero.querySelector('.stage'), top_ = $('top'), logo = $('logo');
+const copy = stage.querySelector('.copy'), fig = document.querySelector('.behind figure');
+let lastY = scrollY, queued = false, apart = false;
 
 function onScroll() {
   queued = false;
   const y = scrollY, run = hero.offsetHeight - innerHeight;
-  const t = clamp((y / run - .06) / .7, 0, 1);
-  stage.style.setProperty('--p', (t * t * (3 - 2 * t)).toFixed(4));
+  const t = clamp((y / run - .04) / .66, 0, 1), p = t * t * (3 - 2 * t);
+  stage.style.setProperty('--p', p.toFixed(4));
+  copy.classList.toggle('gone', p > .25);
+  if (p > .3) apart = true;
+  else if (apart && p < .004) { apart = false; if (!calm.matches) burst(.6); }
+  top_.classList.toggle('past', p > .2);
   top_.classList.toggle('solid', y > run + innerHeight * .8);
   top_.classList.toggle('away', y > lastY && y > run + innerHeight);
   lastY = y;
@@ -22,47 +25,90 @@ function onScroll() {
   fig.style.setProperty('--y', clamp(1 - (r.top + r.height) / (innerHeight + r.height), 0, 1).toFixed(3));
 }
 const ask = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
-
-/* the blade follows the same diagonal as the clip-path, and both titles sit on the same line */
-function fit() {
-  const css = getComputedStyle(document.documentElement);
-  const lean = (parseFloat(css.getPropertyValue('--top')) - parseFloat(css.getPropertyValue('--bot'))) / 100;
-  stage.style.setProperty('--tilt', Math.atan(innerWidth * lean / stage.clientHeight) + 'rad');
-  copyB.style.bottom = 'auto';
-  copyB.style.top = copyA.offsetTop + 'px';
-  ask();
-}
 addEventListener('scroll', ask, { passive: true });
-addEventListener('resize', fit);
-document.fonts?.ready.then(fit);
-fit();
+addEventListener('resize', ask);
 
-/* ---------- rain ---------- */
+/* ---------- canvas: rain, plus sparks and steel shards from the impact ---------- */
 const cv = stage.querySelector('.rain'), cx = cv.getContext('2d');
-let drops = [], rainOn = false, raf = 0, W = 0, H = 0;
+let drops = [], bits = [], rainOn = false, raf = 0, W = 0, H = 0, prevT = 0;
 function sizeRain() {
   W = cv.width = cv.clientWidth; H = cv.height = cv.clientHeight;
   drops = Array.from({ length: clamp(W / 9, 50, 170) | 0 }, () => {
     const z = Math.random();
-    return { x: Math.random() * W * 1.2, y: Math.random() * H, l: 14 + z * 34, v: 13 + z * 17, a: .1 + z * .3 };
+    return { x: Math.random() * W * 1.2, y: Math.random() * H, l: 14 + z * 34, v: 13 + z * 17, a: .06 + z * .17 };
   });
 }
-let prevT = 0;
+const SLOPE = -.18;                       /* same angle as the slash */
+function heart() {                        /* impact point in canvas pixels */
+  const c = cv.getBoundingClientRect(), l = logo.getBoundingClientRect();
+  return { x: l.left - c.left + l.width * .68, y: l.top - c.top + l.height * .585, w: l.width };
+}
+function burst(power) {
+  const o = heart(), n = clamp(W / 7, 70, 190) * power | 0;
+  for (let i = 0; i < n; i++) {
+    const side = Math.random() < .5 ? -1 : 1, along = Math.random() ** 2 * o.w * .5 * side;
+    const speed = (4 + Math.random() * 22) * power * clamp(W / 1100, .55, 1.2), ang = Math.random() * Math.PI * 2;
+    bits.push({
+      x: o.x + along, y: o.y + along * SLOPE,
+      vx: Math.cos(ang) * speed * .8 + side * speed * .6, vy: Math.sin(ang) * speed * .7 - 2,
+      life: 1, fade: .012 + Math.random() * .025, steel: i % 5 === 0, s: 3 + Math.random() * 9, r: ang, w: Math.random() * .4 - .2
+    });
+  }
+}
+function drawBits(k) {
+  for (const b of bits) {
+    b.x += b.vx * k; b.y += b.vy * k; b.vx *= .965 ** k; b.vy = b.vy * .975 ** k + .28 * k; b.life -= b.fade * k; b.r += b.w * k;
+    if (b.life <= 0) continue;
+    cx.globalAlpha = Math.min(1, b.life * 1.6);
+    if (b.steel) {
+      const c = Math.cos(b.r) * b.s, s = Math.sin(b.r) * b.s;
+      cx.fillStyle = '#c3d0db';
+      cx.beginPath(); cx.moveTo(b.x + c * 1.6, b.y + s * 1.6); cx.lineTo(b.x - s * .35, b.y + c * .35); cx.lineTo(b.x - c, b.y - s); cx.fill();
+    } else {
+      cx.strokeStyle = b.life > .75 ? '#fff0dd' : b.life > .4 ? '#ff8a52' : '#e8371f';
+      cx.lineWidth = 1 + b.life * 1.4;
+      cx.beginPath(); cx.moveTo(b.x, b.y); cx.lineTo(b.x - b.vx * 1.5, b.y - b.vy * 1.5); cx.stroke();
+    }
+  }
+  bits = bits.filter(b => b.life > 0);
+}
 function rain(t) {
   if (!rainOn) return;
   const k = clamp((t - prevT) / 16.7, 0, 3); prevT = t;
   cx.clearRect(0, 0, W, H);
-  cx.strokeStyle = '#b9cfe2';
+  cx.strokeStyle = '#b9cfe2'; cx.lineWidth = 1;
   for (const d of drops) {
     d.y += d.v * k; d.x -= d.v * .17 * k;
     if (d.y > H) { d.y = -d.l; d.x = Math.random() * W * 1.2; }
     cx.globalAlpha = d.a;
     cx.beginPath(); cx.moveTo(d.x, d.y); cx.lineTo(d.x + d.l * .17, d.y - d.l); cx.stroke();
   }
+  /* embers keep falling off the slash while the words are locked */
+  if (!apart && !stage.classList.contains('wait') && t > landed && Math.random() < .12 * k) burst(.012 + 1 / clamp(W / 7, 70, 190));
+  if (bits.length) drawBits(k);
   raf = requestAnimationFrame(rain);
 }
 sizeRain();
 addEventListener('resize', sizeRain);
+
+/* ---------- the collision ---------- */
+const IMPACT = 520;                       /* ms, matches the 52% keyframe in theme.css */
+let landed = Infinity, hitTimer = 0;
+function clash() {
+  if (calm.matches) { stage.classList.remove('wait'); return; }
+  clearTimeout(hitTimer);
+  stage.classList.remove('go'); void stage.offsetWidth;
+  stage.classList.remove('wait'); stage.classList.add('go');
+  hitTimer = setTimeout(() => { landed = performance.now() + 900; if (!apart) burst(1); }, IMPACT);
+}
+if (!calm.matches) stage.classList.add('wait');
+Promise.race([
+  Promise.all([...logo.querySelectorAll('img')].map(i => i.complete || new Promise(r => { i.onload = i.onerror = r; }))),
+  new Promise(r => setTimeout(r, 2500))
+]).then(() => setTimeout(clash, 200));
+logo.addEventListener('click', clash);    /* click the logo to replay */
+onScroll();
+
 const rainWatch = new IntersectionObserver(([e]) => {
   rainOn = e.isIntersecting && !calm.matches;
   cancelAnimationFrame(raf);

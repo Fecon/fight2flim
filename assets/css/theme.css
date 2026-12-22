@@ -11,7 +11,6 @@
   --body:"Anuphan","Noto Sans Thai",sans-serif;
   --gut:max(5vw,16px);
   --cut:cubic-bezier(.7,0,.15,1);
-  --top:58%; --bot:42%; /* where the blade enters and leaves the frame */
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
@@ -20,7 +19,7 @@ img{display:block;max-width:100%;height:auto}
 h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 a{color:inherit;text-underline-offset:.25em}
-h1,.h1,h2,h3,.hit,.tel{font-family:var(--display);font-weight:700;text-wrap:balance}
+h1,h2,h3,.hit,.tel{font-family:var(--display);font-weight:700;text-wrap:balance}
 h2{font-size:clamp(32px,4.6vw,60px);line-height:1.25;letter-spacing:-.01em}
 h3{font-size:clamp(22px,2.2vw,30px);line-height:1.35}
 .wrap{max-width:1240px;margin-inline:auto;width:calc(100% - 2*var(--gut))}
@@ -36,7 +35,8 @@ h3{font-size:clamp(22px,2.2vw,30px);line-height:1.35}
 .top.solid{background:rgba(7,9,13,.94)}
 .top.away{transform:translateY(-100%)}
 .top:focus-within{transform:none}
-.brand img{width:118px}
+.brand{transition:opacity .4s}.brand img{width:118px}
+.top:not(.past) .brand:not(:focus-visible){opacity:0}
 nav{display:flex;gap:clamp(14px,2.6vw,36px);align-items:center;font-weight:500}
 nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center;background:linear-gradient(var(--ember),var(--ember)) 0 80%/0 2px no-repeat;transition:background-size .3s var(--cut)}
 nav a:hover{background-size:100% 2px}
@@ -44,29 +44,44 @@ nav a:hover{background-size:100% 2px}
 /* hero */
 .hero{height:230vh;height:230svh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;--p:0}
-.half{position:absolute;inset:0;will-change:transform}
-.half.a{clip-path:polygon(0 0,var(--top) 0,var(--bot) 100%,0 100%);transform:translate3d(calc(var(--p)*-64%),calc(var(--p)*-7%),0)}
-.half.b{clip-path:polygon(var(--top) 0,100% 0,100% 100%,var(--bot) 100%);transform:translate3d(calc(var(--p)*64%),calc(var(--p)*7%),0)}
-.half>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:19% 40%}
-.half.b>img{object-position:71.4% 40%}
-.half::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(7,9,13,.55),transparent 24%,transparent 38%,rgba(7,9,13,.72) 72%,var(--night))}
-.copy{position:absolute;inset:auto var(--gut) clamp(28px,6vh,72px);z-index:1}
-h1,.h1{font-size:clamp(44px,9.2vw,148px);line-height:.94;letter-spacing:-.035em;text-transform:uppercase;max-width:11em}
-.sub{display:flex;flex-direction:column;align-items:start;gap:20px;margin-top:clamp(18px,3vh,32px);min-height:58px}
-.sub p{max-width:min(23em,34vw);color:#cdd9e3;line-height:1.6}
-.blade{position:absolute;z-index:3;left:50%;top:50%;width:3px;height:130%;background:linear-gradient(transparent,var(--ember) 18%,#ffd9cf 50%,var(--ember) 82%,transparent);transform:translate(-50%,-50%) rotate(var(--tilt,9deg));opacity:calc(.5 - var(--p)*3);pointer-events:none}
-.rain{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:.55}
-.under{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:26px;padding:0 var(--gut);text-align:center;background:radial-gradient(ellipse 60% 70% at 50% 50%,#1c2937,var(--night) 78%)}
+.shake,.wall,.under,.front{position:absolute;inset:0}
+.wall{inset:-30px;background:radial-gradient(ellipse 62% 58% at 50% 42%,rgba(84,116,146,.42),transparent 72%),linear-gradient(transparent 55%,var(--night)),url(../img/hero-wall.webp) center/cover}
+.front{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,44px);padding:76px var(--gut) clamp(20px,4vh,48px)}
+/* logo: both words share one 2115x878 canvas, so they always lock back together */
+.logo{position:relative;flex:none;width:min(94vw,1180px,128vh);aspect-ratio:2115/878}
+.word{position:absolute;inset:0;will-change:transform}
+.word img{width:100%;height:100%}
+/* --p is scroll progress; the words travel along the slash angle (-10.3deg) */
+.w1{transform:translate3d(calc(var(--p)*-105vw),calc(var(--p)*19vw),0)}
+.w2{transform:translate3d(calc(var(--p)*105vw),calc(var(--p)*-19vw),0)}
+.slash{position:absolute;left:68%;top:58.5%;width:150%;height:5px;margin:-2.5px 0 0 -92%;transform-origin:61.3% 50%;transform:rotate(-10.3deg);opacity:calc(1 - var(--p)*2.4);
+  background:linear-gradient(90deg,transparent,rgba(232,55,31,.75) 30%,#ff7a4d 55%,#fff3e6 61.3%,#ff7a4d 67%,rgba(232,55,31,.75) 82%,transparent);clip-path:polygon(0 50%,61.3% 0,100% 50%,61.3% 100%)}
+.flash{position:absolute;left:68%;top:58.5%;width:76%;aspect-ratio:2.4;transform:translate(-50%,-50%) rotate(-10.3deg);background:radial-gradient(closest-side,rgba(255,150,96,.62),rgba(232,55,31,.3) 34%,transparent);opacity:calc(.75 - var(--p)*3)}
+.copy{text-align:center;display:grid;justify-items:center;gap:clamp(10px,1.8vh,18px);opacity:calc(1 - var(--p)*4)}
+.copy.gone{visibility:hidden}
+h1{font-size:clamp(25px,3.1vw,46px);line-height:1.15;letter-spacing:-.015em}
+.copy p{max-width:36em;color:#cdd9e3;line-height:1.6;text-wrap:balance}
+.copy .btn{margin-top:6px}
+.rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.under{display:grid;align-content:center;justify-items:center;gap:26px;padding:0 var(--gut);text-align:center;opacity:calc(var(--p)*3 - 1.2);transform:scale(calc(.9 + var(--p)*.1))}
 .hit{font-size:clamp(38px,7.6vw,116px);line-height:1;letter-spacing:-.03em}
 .hit span{display:block}
 .hit-th{max-width:30em;color:var(--fog);font-size:clamp(17px,1.5vw,20px)}
 
-.js .blade{animation:strike 1.1s .25s var(--cut) backwards}
-.js .half.a>*{animation:jolt-a .9s .5s var(--cut) backwards}
-.js .half.b>*{animation:jolt-b .9s .5s var(--cut) backwards}
-@keyframes strike{0%{opacity:0;clip-path:inset(0 -9px 100%)}35%{opacity:1;clip-path:inset(0 -9px 0)}60%{opacity:1}}
-@keyframes jolt-a{0%{transform:none}35%{transform:translate(-26px,-12px)}}
-@keyframes jolt-b{0%{transform:none}35%{transform:translate(26px,12px)}}
+/* the collision: .wait until both images are loaded, then .go. Impact lands at .52s (see IMPACT in theme.js) */
+.wait .word,.wait .slash,.wait .flash,.wait .copy{visibility:hidden}
+.go .w1 img{animation:from-l 1s both}
+.go .w2 img{animation:from-r 1s both}
+.go .slash{animation:ignite .7s .52s var(--cut) backwards}
+.go .flash{animation:burst .9s .52s ease-out backwards}
+.go .shake{animation:shake .5s .52s linear}
+.go .copy>*{animation:up .6s 1.05s var(--cut) backwards}
+.go .copy>:nth-child(2){animation-delay:1.15s}.go .copy>:nth-child(3){animation-delay:1.25s}
+@keyframes from-l{0%{transform:translate(-125vw,22.7vw);animation-timing-function:cubic-bezier(.6,0,.95,.6)}52%{transform:translate(2.6%,-1.1%);animation-timing-function:cubic-bezier(.1,.8,.3,1)}68%{transform:translate(-1.8%,.8%);animation-timing-function:ease-in-out}100%{transform:none}}
+@keyframes from-r{0%{transform:translate(125vw,-22.7vw);animation-timing-function:cubic-bezier(.6,0,.95,.6)}52%{transform:translate(-2.6%,1.1%);animation-timing-function:cubic-bezier(.1,.8,.3,1)}68%{transform:translate(1.8%,-.8%);animation-timing-function:ease-in-out}100%{transform:none}}
+@keyframes ignite{0%{transform:rotate(-10.3deg) scale(0,6)}35%{transform:rotate(-10.3deg) scale(1.25,4)}100%{transform:rotate(-10.3deg)}}
+@keyframes burst{0%{opacity:0;transform:translate(-50%,-50%) rotate(-10.3deg) scale(.3)}10%{opacity:1;transform:translate(-50%,-50%) rotate(-10.3deg) scale(2.1)}100%{transform:translate(-50%,-50%) rotate(-10.3deg)}}
+@keyframes shake{0%,100%{transform:none}12%{transform:translate(-14px,9px) rotate(-.5deg)}28%{transform:translate(11px,-8px) rotate(.4deg)}46%{transform:translate(-7px,5px)}66%{transform:translate(4px,-3px)}84%{transform:translate(-2px,1px)}}
 
 /* works */
 .works{background:var(--night);padding-block:clamp(64px,9vw,130px)}
@@ -119,7 +134,7 @@ svg{width:22px;height:22px;fill:currentColor;flex:none}
 .blades{display:flex;height:clamp(420px,46vw,640px);overflow:hidden;--s:72px;margin-inline:calc(var(--s)*-1)}
 .blades li{position:relative;flex:1 1 0;margin-right:calc(var(--s)*-1 + 4px);clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%);overflow:hidden;background:var(--night);transition:flex-grow .7s var(--cut)}
 .blades img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.6) brightness(.85) contrast(1.1);transition:filter .5s,transform .9s var(--cut)}
-.blades li:nth-child(1) img{object-position:18% 50%}.blades li:nth-child(2) img{object-position:62% 50%}.blades li:nth-child(3) img{object-position:52% 50%}.blades li:nth-child(4) img{object-position:86% 50%}
+.blades li:nth-child(1) img{object-position:18% 50%}.blades li:nth-child(2) img{object-position:62% 50%}.blades li:nth-child(3) img{object-position:41% 50%}.blades li:nth-child(4) img{object-position:86% 50%}
 .blades li::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(7,9,13,.92) 88%)}
 .blades div{position:absolute;z-index:1;left:calc(var(--s)*.55 + 20px);right:calc(var(--s) + 16px);bottom:30px}
 .blades li:first-child div{left:calc(var(--s) + var(--gut))}
@@ -159,8 +174,6 @@ dialog[open]{animation:wipe .5s var(--cut)}
 dialog p{padding:12px 20px;color:var(--fog);font-size:16px}
 
 @media(max-width:860px){
-  .half>img{height:74%}
-  .half::after{background:linear-gradient(rgba(7,9,13,.6),transparent 22%,transparent 34%,rgba(7,9,13,.8) 60%,var(--night) 74%)}
   .head,.desk,.behind .wrap{grid-template-columns:minmax(0,1fr)}
   .info{min-height:250px}
   .blades{flex-direction:column;height:auto;margin:0;--s:0px;gap:4px}
@@ -170,10 +183,8 @@ dialog p{padding:12px 20px;color:var(--fog);font-size:16px}
   .behind figure{width:100%}
 }
 @media(max-width:600px){
-  :root{--top:62%;--bot:38%}
+  .logo{width:108vw;margin-left:-3vw}
   .brand img{width:88px}nav{gap:15px;font-size:15px}
-  h1,.h1{font-size:clamp(44px,13.4vw,72px)}
-  .sub p{max-width:23em}
 }
 @media(hover:hover) and (min-width:861px){
   .blades li:hover{flex-grow:1.7}

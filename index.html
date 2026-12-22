@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#07090d">
 <meta property="og:title" content="Fight2Flim Production">
 <meta property="og:description" content="Where Stories Become Weapons.">
-<meta property="og:image" content="assets/img/hero-faceoff.webp">
+<meta property="og:image" content="assets/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&display=swap">
-<link rel="preload" as="image" href="assets/img/hero-faceoff.webp">
+<link rel="preload" as="image" href="assets/img/logo-fight.webp">
+<link rel="preload" as="image" href="assets/img/logo-tofilm.webp">
 <link rel="stylesheet" href="assets/css/theme.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -31,36 +32,30 @@
 </header>
 
 <main>
-<!-- Hero: one frame, cut in two. Scrolling pulls the halves apart. -->
+<!-- Hero: FIGHT and TO FILM slide in along the slash and collide. Scrolling pulls them apart again. -->
 <section class="hero" id="hero" aria-label="Fight2Flim Production">
   <div class="stage">
-    <div class="under">
-      <p class="hit" lang="en"><span>If it doesn’t hit,</span> <span>we don’t shoot.</span></p>
-      <p class="hit-th">เราไม่ได้แค่ “ถ่ายทำ” เรา “สร้างประสบการณ์” ที่กระแทกอารมณ์คนดู</p>
-    </div>
-
-    <div class="half a">
-      <img src="assets/img/hero-faceoff.webp" width="1920" height="1080" alt="นักแสดงสองคนยืนเผชิญหน้ากันใต้ทางด่วน ฉากจากผลงานของ Fight2Flim">
-      <div class="copy">
-        <h1 lang="en">Where stories become weapons</h1>
-        <div class="sub">
+    <div class="shake">
+      <div class="wall" aria-hidden="true"></div>
+      <div class="under">
+        <p class="hit" lang="en"><span>If it doesn’t hit,</span> <span>we don’t shoot.</span></p>
+        <p class="hit-th">เราไม่ได้แค่ “ถ่ายทำ” เรา “สร้างประสบการณ์” ที่กระแทกอารมณ์คนดู</p>
+      </div>
+      <div class="front">
+        <div class="logo" id="logo" role="img" aria-label="Fight to Film">
+          <i class="flash"></i>
+          <i class="slash"></i>
+          <div class="word w1"><img src="assets/img/logo-fight.webp" width="2115" height="878" alt=""></div>
+          <div class="word w2"><img src="assets/img/logo-tofilm.webp" width="2115" height="878" alt=""></div>
+        </div>
+        <div class="copy">
+          <h1 lang="en">Where stories become weapons</h1>
           <p>ทีมผลิตภาพยนตร์ ซีรีส์ หนังสั้น และโฆษณา สายแอ็กชันที่คุมทุกเฟรมเอง</p>
           <a class="btn" href="#works">ดูผลงานล่าสุด</a>
         </div>
       </div>
+      <canvas class="rain" aria-hidden="true"></canvas>
     </div>
-    <div class="half b" aria-hidden="true">
-      <img src="assets/img/hero-faceoff.webp" width="1920" height="1080" alt="">
-      <div class="copy">
-        <p class="h1" lang="en">Where stories become weapons</p>
-        <div class="sub">
-          <p>ทีมผลิตภาพยนตร์ ซีรีส์ หนังสั้น และโฆษณา สายแอ็กชันที่คุมทุกเฟรมเอง</p>
-          <a class="btn" href="#works" tabindex="-1">ดูผลงานล่าสุด</a>
-        </div>
-      </div>
-    </div>
-    <canvas class="rain" aria-hidden="true"></canvas>
-    <i class="blade" aria-hidden="true"></i>
   </div>
 </section>
 
@@ -130,7 +125,7 @@
   <ul class="blades">
     <li><img loading="lazy" src="assets/img/impact.webp" width="960" height="540" alt=""><div><h3><span>ภาพยนตร์</span> <span>ซีรีส์</span> <span>ละคร</span></h3><p>งานเล่าเรื่องยาว Action และ Drama ที่ “รู้สึกได้” ไม่ใช่แค่ดูผ่าน</p></div></li>
     <li><img loading="lazy" src="assets/img/stories-become-weapons.webp" width="940" height="420" alt=""><div><h3>หนังสั้น</h3><p>โปรเจกต์เล่าเรื่องเข้มข้น จบในเวลาจำกัดแต่คนดูจำ</p></div></li>
-    <li><img loading="lazy" src="assets/img/every-frame.webp" width="960" height="404" alt=""><div><h3>โฆษณา วิดีโอแบรนด์</h3><p>Cinematic Commercial ที่พูดด้วยภาษาของแบรนด์</p></div></li>
+    <li><img loading="lazy" src="assets/img/dynamic-muaythai-ep01.webp" width="540" height="299" alt=""><div><h3>โฆษณา วิดีโอแบรนด์</h3><p>Cinematic Commercial ที่พูดด้วยภาษาของแบรนด์</p></div></li>
     <li><img loading="lazy" src="assets/img/idea-action-scene.webp" width="960" height="540" alt=""><div><h3>Music Video และ Content</h3><p>คอนเทนต์ออนไลน์สายภาพจัดเต็ม</p></div></li>
   </ul>
 </section>
