@@ -68,7 +68,7 @@ h1{font-size:clamp(25px,3.1vw,46px);line-height:1.15;letter-spacing:-.015em}
 .hit span{display:block}
 .hit-th{max-width:30em;color:var(--fog);font-size:clamp(17px,1.5vw,20px)}
 
-/* the collision: .wait until both images are loaded, then .go. Impact lands at .52s (see IMPACT in theme.js) */
+/* the collision: .wait until both images are loaded, then .go. Impact lands at .52s; theme.js fires the sparks when .slash starts */
 .wait .word,.wait .slash,.wait .flash,.wait .copy{visibility:hidden}
 .go .w1 img{animation:from-l 1s both}
 .go .w2 img{animation:from-r 1s both}

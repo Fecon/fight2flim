@@ -92,14 +92,16 @@ sizeRain();
 addEventListener('resize', sizeRain);
 
 /* ---------- the collision ---------- */
-const IMPACT = 520;                       /* ms, matches the 52% keyframe in theme.css */
-let landed = Infinity, hitTimer = 0;
+let landed = Infinity;
+/* sparks fire when the slash ignites, so they stay on the CSS animation clock even if the first frames lag */
+logo.querySelector('.slash').addEventListener('animationstart', () => {
+  landed = performance.now() + 900;
+  if (!apart) burst(1);
+});
 function clash() {
   if (calm.matches) { stage.classList.remove('wait'); return; }
-  clearTimeout(hitTimer);
   stage.classList.remove('go'); void stage.offsetWidth;
   stage.classList.remove('wait'); stage.classList.add('go');
-  hitTimer = setTimeout(() => { landed = performance.now() + 900; if (!apart) burst(1); }, IMPACT);
 }
 if (!calm.matches) stage.classList.add('wait');
 Promise.race([
