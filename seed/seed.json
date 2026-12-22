@@ -21,6 +21,7 @@
       "labelSingular": "ผลงาน",
       "description": "คลิปบนไทม์ไลน์หน้าแรก เรียงจากวันที่ลงคลิปล่าสุด แสดง 8 คลิปแรก",
       "icon": "film-strip",
+      "group": "คลิป",
       "sortOrder": 1,
       "routable": false,
       "dateField": "released",

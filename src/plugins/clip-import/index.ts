@@ -19,7 +19,7 @@ export function createPlugin() {
     allowedHosts: ['*.youtube.com', 'youtu.be', 'i.ytimg.com', '*.facebook.com', 'fb.watch', '*.fbcdn.net'],
     admin: {
       entry: '/src/plugins/clip-import/admin.tsx',
-      pages: [{ path: '/add', label: 'เพิ่มจากลิงก์', icon: 'link' }],
+      pages: [{ path: '/add', label: 'เพิ่มจากลิงก์', icon: 'link', group: 'คลิป' }],
     },
     routes: {
       import: {
