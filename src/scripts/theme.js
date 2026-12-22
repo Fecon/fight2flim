@@ -288,6 +288,8 @@ const total = items.reduce((n, li) => n + +li.dataset.sec, 0);
 const HOLD = 7000;
 let now = -1, spent = 0, auto = !calm.matches, seen = false, held = false, tick = 0, clock = 0;
 
+const youtubeId = v => v.match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})(?![\w-])/)?.[1];
+const siteOf = v => youtubeId(v) ? 'YouTube' : 'Facebook';
 const clips = items.map((li, i) => {
   const d = li.dataset, img = li.querySelector('img');
   const b = document.createElement('button'), s = document.createElement('span');
@@ -323,7 +325,7 @@ function show(i) {
   $('w-dur').textContent = mmss(+c.sec) + ' นาที';
   $('w-title').textContent = c.title;
   $('w-text').textContent = c.text;
-  $('w-link').href = c.video;
+  $('w-link').href = c.video; $('w-link').textContent = 'เปิดใน ' + siteOf(c.video);
   $('count').textContent = `คลิป ${i + 1} จาก ${clips.length}`;
   if (!first) { const n = $('info'); n.classList.remove('swap'); void n.offsetWidth; n.classList.add('swap'); }
   clips[now]?.b.removeAttribute('aria-current');
@@ -373,11 +375,14 @@ show(0); setAuto(auto);
 const player = $('player');
 $('play').onclick = () => {
   const c = clips[now], f = document.createElement('iframe');
-  f.src = 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true&href=' + encodeURIComponent(c.video);
+  const yt = youtubeId(c.video);
+  f.src = yt ? `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&playsinline=1`
+    : 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true&href=' + encodeURIComponent(c.video);
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
   f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   f.allowFullscreen = true; f.title = c.title;
   $('p-frame').replaceChildren(f);
-  $('p-title').textContent = c.title; $('p-link').href = c.video;
+  $('p-title').textContent = c.title; $('p-link').href = c.video; $('p-link').textContent = 'เปิดดูใน ' + siteOf(c.video);
   player.showModal();
 };
 $('p-close').onclick = () => player.close();

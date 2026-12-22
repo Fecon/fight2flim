@@ -50,7 +50,7 @@
         },
         {
           "slug": "video_url",
-          "label": "ลิงก์คลิป Facebook",
+          "label": "ลิงก์คลิป (Facebook หรือ YouTube)",
           "type": "url",
           "required": true,
           "validation": {
