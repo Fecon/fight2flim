@@ -47,8 +47,8 @@ nav a:hover{background-size:100% 2px}
 .shake,.wall,.under,.front{position:absolute;inset:0}
 .wall{inset:-30px;background:radial-gradient(ellipse 62% 58% at 50% 42%,rgba(84,116,146,.42),transparent 72%),linear-gradient(transparent 55%,var(--night)),url(../img/hero-wall.webp) center/cover}
 .front{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,44px);padding:76px var(--gut) clamp(20px,4vh,48px)}
-/* logo: both words share one 2115x878 canvas, so they always lock back together */
-.logo{position:relative;flex:none;width:min(94vw,1180px,128vh);aspect-ratio:2115/878}
+/* logo: both words share one 2820x1170 canvas, so they always lock back together */
+.logo{position:relative;flex:none;width:min(94vw,1180px,128vh);aspect-ratio:2820/1170}
 .word{position:absolute;inset:0;will-change:transform}
 .word img{width:100%;height:100%}
 /* --p is scroll progress; the words travel along the slash angle (-10.3deg) */
@@ -162,6 +162,67 @@ footer{background:var(--night);padding-block:36px;color:var(--fog);font-size:16p
 footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px}
 footer img{width:104px}footer p{margin-right:auto}
 footer a{min-height:44px;display:inline-flex;align-items:center}
+
+/* cuts: services, behind, contact.
+   theme.js adds .arm to <html> and .in to each target as it scrolls into view. Without JS, or with
+   reduced motion, .arm is never set and everything simply shows. */
+/* flying halves must not widen the page: phones would zoom out and lose the scroll position */
+.services,.behind,.contact{overflow:clip}
+[data-slice]{position:relative}
+.arm [data-slice]:not(.in){opacity:0}
+.slicing{color:transparent!important;text-decoration-color:transparent!important}
+.piece,.seam{position:absolute;inset:0;pointer-events:none}
+.piece{color:var(--ink)}
+.contact .piece{color:#0a0605}
+.piece.t{clip-path:polygon(-6% -30%,106% -30%,106% 34%,-6% 66%)}
+.piece.b{clip-path:polygon(-6% 66%,106% 34%,106% 130%,-6% 130%)}
+.seam{background:var(--ember);clip-path:polygon(-6% 66%,50% 48.6%,106% 34%,50% 51.4%)}
+.contact .seam{background:#fff3e6}
+
+.arm .blades:not(.in) li{opacity:0}
+.arm .blades.in{animation:hot 1.1s .5s ease-out backwards}
+.arm .blades.in li{animation:drop .75s calc(var(--i)*.1s) backwards}
+.arm .blades.in li:nth-child(even){animation-name:rise}
+.arm .blades.in li div{animation:up .5s calc(.55s + var(--i)*.1s) var(--cut) backwards}
+.blades li:nth-child(1){--i:0}.blades li:nth-child(2){--i:1}.blades li:nth-child(3){--i:2}.blades li:nth-child(4){--i:3}
+/* panels fall and rise along their own slanted edge, so the shape stays a cut */
+@keyframes drop{0%{transform:translate(var(--s),-101%);animation-timing-function:cubic-bezier(.6,0,.9,.5)}58%{transform:translate(-3px,2.4%);animation-timing-function:ease-out}76%{transform:translate(1px,-.9%)}100%{transform:none}}
+@keyframes rise{0%{transform:translate(calc(var(--s)*-1),101%);animation-timing-function:cubic-bezier(.6,0,.9,.5)}58%{transform:translate(3px,-2.4%);animation-timing-function:ease-out}76%{transform:translate(-1px,.9%)}100%{transform:none}}
+@keyframes hot{0%{background:transparent}25%{background:var(--ember)}100%{background:transparent}}
+
+.arm .behind figure{background:var(--ember)}
+.arm .behind figure:not(.in){clip-path:polygon(57% 0,57% 0,43% 100%,43% 100%)}
+.arm .behind figure.in{animation:open 1s var(--cut) backwards}
+.arm .behind figure.in img{animation:expose .5s .4s ease-out backwards}
+@keyframes open{0%{clip-path:polygon(57% 0,57% 0,43% 100%,43% 100%)}30%{clip-path:polygon(56% 0,58% 0,44% 100%,42% 100%)}}
+@keyframes expose{from{opacity:0}}
+.arm .behind .rows:not(.in)>*{opacity:0}
+.arm .behind .rows.in>*{animation:slash-in .6s calc(var(--i)*.09s) var(--cut) backwards}
+.rows>:nth-child(1){--i:0}.rows>:nth-child(2){--i:1}.rows>:nth-child(3){--i:2}.rows>:nth-child(4){--i:3}
+@keyframes slash-in{from{clip-path:polygon(0 0,0 0,-8% 100%,-8% 100%);transform:translateX(40px)}to{clip-path:polygon(0 0,108% 0,100% 100%,-8% 100%)}}
+
+.arm .contact:not(.in){clip-path:polygon(0 100%,100% 72%,100% 100%,0 100%)}
+.arm .contact.in{animation:slab .85s var(--cut) backwards}
+@keyframes slab{from{clip-path:polygon(0 100%,100% 72%,100% 100%,0 100%)}}
+.arm .contact .ways:not(.in){opacity:0}
+.arm .contact .ways.in>*{animation:up .5s var(--cut) backwards}
+.arm .contact .ways.in>:nth-child(2){animation-delay:.08s}.arm .contact .ways.in>:nth-child(3){animation-delay:.16s}
+.jolt{animation:jolt .4s linear}
+@keyframes jolt{0%,100%{transform:none}18%{transform:translate(-9px,5px)}42%{transform:translate(6px,-4px)}70%{transform:translate(-3px,2px)}}
+@media(max-width:860px){
+  /* stacked panels are wiped open one by one, alternating sides */
+  .arm .blades:not(.in) li,.arm .blades li{opacity:1}
+  .arm .blades.in{animation:none}
+  .arm .blades li:not(.in){clip-path:polygon(0 26px,0 26px,0 100%,0 100%)}
+  .arm .blades li:nth-child(even):not(.in){clip-path:polygon(100% 0,100% 0,100% calc(100% - 26px),100% calc(100% - 26px))}
+  .arm .blades li.in,.arm .blades.in li.in:nth-child(even){animation:wipe-l .75s var(--cut) backwards}
+  .arm .blades li.in:nth-child(even),.arm .blades.in li.in:nth-child(even){animation-name:wipe-r}
+  .arm .blades.in li:not(.in){animation:none}
+  .arm .blades.in li div{animation:none}
+  .arm .blades li.in div{animation:up .5s .35s var(--cut) backwards}
+  @keyframes wipe-l{from{clip-path:polygon(0 26px,0 26px,0 100%,0 100%)}}
+  @keyframes wipe-r{from{clip-path:polygon(100% 0,100% 0,100% calc(100% - 26px),100% calc(100% - 26px))}}
+}
 
 /* player */
 dialog{width:min(960px,calc(100vw - 32px));padding:0;border:0;background:var(--asphalt);color:var(--ink)}

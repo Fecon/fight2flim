@@ -118,6 +118,55 @@ const rainWatch = new IntersectionObserver(([e]) => {
 });
 rainWatch.observe(stage);
 
+/* ---------- cuts: services, behind, contact ---------- */
+/* slice a line of text along the slash, throw the halves in from both sides, then restore the plain text */
+function slice(el) {
+  const html = el.innerHTML, add = c => {
+    const n = document.createElement('span');
+    n.className = c; n.setAttribute('aria-hidden', 'true');
+    if (c !== 'seam') n.innerHTML = html;
+    return n;
+  };
+  const a = add('piece t'), b = add('piece b'), seam = add('seam');
+  el.append(a, b, seam); el.classList.add('slicing');
+  const fly = side => [
+    { transform: `translate(${side * 70}vw,${side * -12.6}vw)`, opacity: 0, easing: 'cubic-bezier(.6,0,.95,.6)' },
+    { opacity: 1, offset: .15 },
+    { transform: `translate(${side * -10}px,${side * 2}px)`, offset: .55, easing: 'ease-out' },
+    { transform: `translate(${side * 6}px,${side * -1}px)`, offset: .72 },
+    { transform: 'none', offset: 1 }
+  ];
+  const time = { duration: 800, fill: 'both' };
+  const done = [a.animate(fly(-1), time), b.animate(fly(1), time), seam.animate([
+    { opacity: 0, transform: 'scale(0,6)' }, { opacity: 0, transform: 'scale(0,6)', offset: .5 },
+    { opacity: 1, transform: 'scale(1.1,4)', offset: .62 }, { opacity: 0, transform: 'scale(1.1,.6)' }
+  ], { ...time, duration: 1100 })].map(x => x.finished);
+  if (el.classList.contains('tel')) setTimeout(() => {
+    const w = el.parentElement; w.classList.add('jolt');
+    w.addEventListener('animationend', e => { if (e.target === w) w.classList.remove('jolt'); });
+  }, 440);
+  Promise.allSettled(done).then(() => { a.remove(); b.remove(); seam.remove(); el.classList.remove('slicing'); });
+}
+if (!calm.matches && 'IntersectionObserver' in window) {
+  const cuts = [...document.querySelectorAll('[data-slice],.blades,.blades li,.behind figure,.rows,.contact,.ways')];
+  const show = el => { el.classList.add('in'); soon.unobserve(el); late.unobserve(el); };
+  const onCut = list => {
+    for (const { target: el, isIntersecting: on, boundingClientRect: box } of list) {
+      if (!on) continue;
+      show(el);
+      /* already scrolled past the top edge: just show it */
+      if (el.hasAttribute('data-slice') && box.top > -box.height / 2) slice(el);
+    }
+  };
+  /* tall targets wait until a good part of them is on screen */
+  const soon = new IntersectionObserver(onCut, { rootMargin: '0px 0px -18% 0px' });
+  const late = new IntersectionObserver(onCut, { rootMargin: '0px 0px -42% 0px' });
+  document.documentElement.classList.add('arm');
+  cuts.forEach(el => (el.matches('.blades,figure') ? late : soon).observe(el));
+  addEventListener('beforeprint', () => cuts.forEach(show));
+  calm.addEventListener('change', () => { if (calm.matches) cuts.forEach(show); });
+}
+
 /* ---------- works: the edit timeline, read from the <li> list ---------- */
 const works = $('works'), items = [...$('clips').children], line = $('line'), head = $('playhead');
 const mmss = s => (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0');
