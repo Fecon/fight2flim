@@ -1,0 +1,28 @@
+{
+  "name": "fight2flim",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.16" },
+  "emdash": { "seed": "seed/seed.json" },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "node ./dist/server/entry.mjs",
+    "seed": "emdash seed seed/seed.json",
+    "seed:check": "emdash seed seed/seed.json --validate",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.2.0",
+    "@astrojs/react": "^7.1.10",
+    "astro": "^7.5.0",
+    "emdash": "^1.8.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.0"
+  }
+}

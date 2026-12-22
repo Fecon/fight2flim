@@ -1,0 +1,22 @@
+---
+import type { ContentEntry } from 'emdash';
+import { Image } from 'emdash/ui';
+import type { Home } from '../../emdash-env';
+interface Props { home: ContentEntry<Home> }
+const { data, edit } = Astro.props.home;
+const points = data.behind_points ?? [];
+---
+<section class="behind" id="behind">
+  <div class="wrap">
+    {data.behind_image && <figure {...edit.behind_image}><Image image={data.behind_image} placeholder={false} sizes="(min-width: 860px) 45vw, 100vw" /></figure>}
+    <div>
+      <h2 data-slice {...edit.behind_heading}>{data.behind_heading}</h2>
+      {data.behind_text && <p class="lead" {...edit.behind_text}>{data.behind_text}</p>}
+      {points.length > 0 && (
+        <ul class="rows" {...edit.behind_points}>
+          {points.map((point) => <li><strong>{point.strong}</strong> {point.text}</li>)}
+        </ul>
+      )}
+    </div>
+  </div>
+</section>

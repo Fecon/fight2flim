@@ -1,0 +1,25 @@
+---
+import type { ContentEntry } from 'emdash';
+import { Image } from 'emdash/ui';
+import type { Home } from '../../emdash-env';
+interface Props { home: ContentEntry<Home> }
+const { data, edit } = Astro.props.home;
+const services = data.services ?? [];
+---
+<section class="services" id="services">
+  <div class="wrap">
+    <h2 data-slice {...edit.services_heading}>{data.services_heading}</h2>
+  </div>
+  <ul class="blades" {...edit.services}>
+    {services.map((service, i) => (
+      <li style={`--i:${i};--x:${service.focus ?? 50}%`}>
+        <Image image={service.image} alt="" placeholder={false} sizes="(min-width: 860px) 50vw, 100vw" />
+        <div>
+          {/* each word stays whole when the heading wraps */}
+          <h3>{service.title.trim().split(/\s+/).map((word, n) => <>{n > 0 && ' '}<span>{word}</span></>)}</h3>
+          {service.text && <p>{service.text}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

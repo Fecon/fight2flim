@@ -1,0 +1,46 @@
+---
+import { getEmDashCollection, getEmDashEntry } from 'emdash';
+import Behind from '../components/Behind.astro';
+import Contact from '../components/Contact.astro';
+import Hero from '../components/Hero.astro';
+import Services from '../components/Services.astro';
+import Works from '../components/Works.astro';
+import Base from '../layouts/Base.astro';
+
+const [homeResult, worksResult] = await Promise.all([
+  getEmDashEntry('home', 'home'),
+  getEmDashCollection('works', { status: 'published', orderBy: { released: 'desc' }, limit: 8 }),
+]);
+if (homeResult.error) throw homeResult.error;
+if (worksResult.error) throw worksResult.error;
+if (Astro.cache?.enabled) {
+  Astro.cache.set(homeResult.cacheHint);
+  Astro.cache.set(worksResult.cacheHint);
+}
+const home = homeResult.entry;
+const works = worksResult.entries;
+/* used until someone fills in the SEO panel of the home entry */
+const description = 'Fight2Flim Production ไฟต์ทูฟิล์ม ทีมผลิตภาพยนตร์ ละคร ซีรีส์ หนังสั้น โฆษณา และ Music Video สายแอ็กชัน อุดรธานี';
+---
+{home ? (
+  <Base description={description} content={{ collection: 'home', id: home.data.id, slug: home.id }}>
+    <Fragment slot="head">
+      <link rel="preload" as="image" href="/img/logo-fight.webp">
+      <link rel="preload" as="image" href="/img/logo-tofilm.webp">
+    </Fragment>
+    <Hero home={home} />
+    {works.length > 0 && <Works home={home} works={works} />}
+    <Services home={home} />
+    <Behind home={home} />
+    <Contact home={home} />
+    <script>import '../scripts/theme.js';</script>
+  </Base>
+) : (
+  <Base>
+    <section class="plain wrap">
+      <h1>ยังไม่มีเนื้อหาหน้าแรก</h1>
+      <p>เข้าหลังบ้านแล้วสร้างรายการใน “หน้าแรก” โดยตั้ง slug เป็น home และกดเผยแพร่</p>
+      <a class="btn" href="/_emdash/admin">เข้าหลังบ้าน</a>
+    </section>
+  </Base>
+)}

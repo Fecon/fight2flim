@@ -1,0 +1,76 @@
+---
+import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from 'emdash';
+import { createPublicPageContext } from 'emdash/page';
+import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from 'emdash/ui';
+import '../styles/theme.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  content?: { collection: string; id: string; slug?: string | null };
+}
+const { title, description, content } = Astro.props;
+
+const [settingsResult, menuResult] = await Promise.all([
+  getSiteSettingsWithCacheHint(),
+  getMenuWithCacheHint('primary'),
+]);
+if (Astro.cache?.enabled) {
+  Astro.cache.set(settingsResult.cacheHint);
+  Astro.cache.set(menuResult.cacheHint);
+}
+const settings = settingsResult.data;
+const siteTitle = settings?.title || 'Fight2Flim Production';
+const menu = (menuResult.data?.items ?? []).filter((item) => item.label.trim());
+const facebook = settings?.social?.facebook?.trim();
+const facebookUrl = facebook && (/^https?:\/\//i.test(facebook) ? facebook : `https://www.facebook.com/${encodeURIComponent(facebook.replace(/^@/, ''))}`);
+
+const fullTitle = title ? `${title} | ${siteTitle}` : siteTitle;
+const page = createPublicPageContext({
+  Astro,
+  kind: content ? 'content' : 'custom',
+  pageType: 'website',
+  title: fullTitle,
+  pageTitle: title ?? siteTitle,
+  description: description || settings?.tagline || undefined,
+  canonical: new URL(Astro.url.pathname, Astro.url.origin).href,
+  image: new URL('/img/og.jpg', Astro.url.origin).href, // share cards need a full URL
+  content,
+  siteName: siteTitle,
+});
+---
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{fullTitle}</title>
+<EmDashHead page={page} />
+<meta name="theme-color" content="#07090d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&display=swap">
+<slot name="head" />
+<script is:inline>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<EmDashBodyStart page={page} />
+<a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+<header class="top" id="top">
+  <a class="brand" href="/#hero" aria-label={`${siteTitle} หน้าแรก`}><img src="/img/logo.webp" width="1200" height="498" alt="Fight to Film"></a>
+  <nav aria-label="เมนูหลัก">
+    {menu.map((item) => <a href={item.url} target={item.target} rel={item.target === '_blank' ? 'noopener' : undefined}>{item.label}</a>)}
+  </nav>
+</header>
+<main id="main" tabindex="-1"><slot /></main>
+<footer>
+  <div class="wrap">
+    <img src="/img/logo.webp" width="1200" height="498" alt="Fight to Film" loading="lazy">
+    <p>{siteTitle} ไฟต์ทูฟิล์ม</p>
+    {facebookUrl && <a href={facebookUrl} target="_blank" rel="noopener">Facebook</a>}
+    <a href="/#hero">กลับขึ้นบน</a>
+  </div>
+</footer>
+<EmDashBodyEnd page={page} />
+</body>
+</html>

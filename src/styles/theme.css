@@ -36,7 +36,7 @@ h3{font-size:clamp(22px,2.2vw,30px);line-height:1.35}
 .top.away{transform:translateY(-100%)}
 .top:focus-within{transform:none}
 .brand{transition:opacity .4s}.brand img{width:118px}
-.top:not(.past) .brand:not(:focus-visible){opacity:0}
+:root:has(.hero) .top:not(.past) .brand:not(:focus-visible){opacity:0}
 nav{display:flex;gap:clamp(14px,2.6vw,36px);align-items:center;font-weight:500}
 nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center;background:linear-gradient(var(--ember),var(--ember)) 0 80%/0 2px no-repeat;transition:background-size .3s var(--cut)}
 nav a:hover{background-size:100% 2px}
@@ -45,7 +45,7 @@ nav a:hover{background-size:100% 2px}
 .hero{height:230vh;height:230svh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;--p:0}
 .shake,.wall,.under,.front{position:absolute;inset:0}
-.wall{inset:-30px;background:radial-gradient(ellipse 62% 58% at 50% 42%,rgba(84,116,146,.42),transparent 72%),linear-gradient(transparent 55%,var(--night)),url(../img/hero-wall.webp) center/cover}
+.wall{inset:-30px;background:radial-gradient(ellipse 62% 58% at 50% 42%,rgba(84,116,146,.42),transparent 72%),linear-gradient(transparent 55%,var(--night)),url(/img/hero-wall.webp) center/cover}
 .front{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,44px);padding:76px var(--gut) clamp(20px,4vh,48px)}
 /* logo: both words share one 2820x1170 canvas, so they always lock back together */
 .logo{position:relative;flex:none;width:min(94vw,1180px,128vh);aspect-ratio:2820/1170}
@@ -82,6 +82,9 @@ h1{font-size:clamp(25px,3.1vw,46px);line-height:1.15;letter-spacing:-.015em}
 @keyframes ignite{0%{transform:rotate(-10.3deg) scale(0,6)}35%{transform:rotate(-10.3deg) scale(1.25,4)}100%{transform:rotate(-10.3deg)}}
 @keyframes burst{0%{opacity:0;transform:translate(-50%,-50%) rotate(-10.3deg) scale(.3)}10%{opacity:1;transform:translate(-50%,-50%) rotate(-10.3deg) scale(2.1)}100%{transform:translate(-50%,-50%) rotate(-10.3deg)}}
 @keyframes shake{0%,100%{transform:none}12%{transform:translate(-14px,9px) rotate(-.5deg)}28%{transform:translate(11px,-8px) rotate(.4deg)}46%{transform:translate(-7px,5px)}66%{transform:translate(4px,-3px)}84%{transform:translate(-2px,1px)}}
+
+/* 404 and empty state */
+.plain{min-height:78svh;display:grid;align-content:center;justify-items:start;gap:20px;padding-block:120px 60px}
 
 /* works */
 .works{background:var(--night);padding-block:clamp(64px,9vw,130px)}
@@ -134,7 +137,8 @@ svg{width:22px;height:22px;fill:currentColor;flex:none}
 .blades{display:flex;height:clamp(420px,46vw,640px);overflow:hidden;--s:72px;margin-inline:calc(var(--s)*-1)}
 .blades li{position:relative;flex:1 1 0;margin-right:calc(var(--s)*-1 + 4px);clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%);overflow:hidden;background:var(--night);transition:flex-grow .7s var(--cut)}
 .blades img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.6) brightness(.85) contrast(1.1);transition:filter .5s,transform .9s var(--cut)}
-.blades li:nth-child(1) img{object-position:18% 50%}.blades li:nth-child(2) img{object-position:62% 50%}.blades li:nth-child(3) img{object-position:41% 50%}.blades li:nth-child(4) img{object-position:86% 50%}
+/* --x (focus) and --i (order) are set per blade in Services.astro */
+.blades img{object-position:var(--x,50%) 50%}
 .blades li::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(7,9,13,.92) 88%)}
 .blades div{position:absolute;z-index:1;left:calc(var(--s)*.55 + 20px);right:calc(var(--s) + 16px);bottom:30px}
 .blades li:first-child div{left:calc(var(--s) + var(--gut))}
@@ -184,7 +188,6 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
 .arm .blades.in li{animation:drop .75s calc(var(--i)*.1s) backwards}
 .arm .blades.in li:nth-child(even){animation-name:rise}
 .arm .blades.in li div{animation:up .5s calc(.55s + var(--i)*.1s) var(--cut) backwards}
-.blades li:nth-child(1){--i:0}.blades li:nth-child(2){--i:1}.blades li:nth-child(3){--i:2}.blades li:nth-child(4){--i:3}
 /* panels fall and rise along their own slanted edge, so the shape stays a cut */
 @keyframes drop{0%{transform:translate(var(--s),-101%);animation-timing-function:cubic-bezier(.6,0,.9,.5)}58%{transform:translate(-3px,2.4%);animation-timing-function:ease-out}76%{transform:translate(1px,-.9%)}100%{transform:none}}
 @keyframes rise{0%{transform:translate(calc(var(--s)*-1),101%);animation-timing-function:cubic-bezier(.6,0,.9,.5)}58%{transform:translate(3px,-2.4%);animation-timing-function:ease-out}76%{transform:translate(-1px,.9%)}100%{transform:none}}

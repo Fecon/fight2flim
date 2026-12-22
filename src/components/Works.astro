@@ -1,0 +1,63 @@
+---
+/* The edit timeline. theme.js reads each clip from its <li> data attributes. */
+import type { ContentEntry } from 'emdash';
+import { Image } from 'emdash/ui';
+import type { Home, Work } from '../../emdash-env';
+interface Props { home: ContentEntry<Home>; works: ContentEntry<Work>[] }
+const { home, works } = Astro.props;
+const bangkokDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' });
+const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > width;
+---
+<section class="works" id="works">
+  <div class="wrap">
+    <div class="head">
+      <h2 {...home.edit.works_heading}>{home.data.works_heading}</h2>
+      {home.data.works_text && <p {...home.edit.works_text}>{home.data.works_text}</p>}
+    </div>
+
+    <div class="desk">
+      <div class="monitor" id="monitor">
+        <div class="screen" id="screen"></div>
+        <button class="play" id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>เล่นคลิป</span></button>
+      </div>
+      <div class="info" id="info">
+        <p class="meta"><time id="w-date"></time><span id="w-dur"></span></p>
+        <h3 id="w-title"></h3>
+        <p id="w-text"></p>
+        <a id="w-link" target="_blank" rel="noopener">เปิดใน Facebook</a>
+      </div>
+    </div>
+
+    <div class="transport">
+      <button type="button" id="prev" aria-label="คลิปก่อนหน้า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5l-10 7 10 7zM5 5h2v14H5z"/></svg></button>
+      <button type="button" id="auto" aria-label="หยุดเลื่อนอัตโนมัติ"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M7 5h3v14H7zM14 5h3v14h-3z"/><path class="p2" d="M7 4l13 8-13 8z"/></svg></button>
+      <button type="button" id="next" aria-label="คลิปถัดไป"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l10 7-10 7zM17 5h2v14h-2z"/></svg></button>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="line" id="line" tabindex="-1">
+      <div class="track">
+        <div class="ruler" id="ruler" aria-hidden="true"></div>
+        <ol class="clips" id="clips">
+          {works.map(({ data }) => (
+            <li
+              data-title={data.title}
+              data-date={bangkokDay.format(new Date(data.released))}
+              data-sec={data.seconds}
+              data-video={data.video_url}
+              data-text={data.excerpt ?? ''}
+              data-tall={isTall(data.featured_image) ? '' : undefined}
+            ><Image image={data.featured_image} placeholder={false} loading="eager" sizes="(min-width: 860px) 30vw, 320px" /></li>
+          ))}
+        </ol>
+        <i class="head-line" id="playhead" aria-hidden="true"></i>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="player" aria-labelledby="p-title">
+    <div class="bar"><strong id="p-title"></strong><button type="button" id="p-close">ปิด</button></div>
+    <div class="frame" id="p-frame"></div>
+    <p>ถ้าคลิปไม่ขึ้น <a id="p-link" target="_blank" rel="noopener">เปิดดูใน Facebook</a></p>
+  </dialog>
+</section>

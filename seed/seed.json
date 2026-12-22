@@ -1,0 +1,484 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "meta": {
+    "name": "Fight2Flim",
+    "description": "เว็บ Fight2Flim Production: ผลงาน บริการ เบื้องหลัง และติดต่อ",
+    "author": "Fight2Flim Production"
+  },
+  "settings": {
+    "title": "Fight2Flim Production",
+    "tagline": "Where Stories Become Weapons.",
+    "timezone": "Asia/Bangkok",
+    "social": {
+      "facebook": "https://www.facebook.com/Fight2Flim"
+    }
+  },
+  "collections": [
+    {
+      "slug": "works",
+      "label": "ผลงาน",
+      "labelSingular": "ผลงาน",
+      "description": "คลิปบนไทม์ไลน์หน้าแรก เรียงจากวันที่ลงคลิปล่าสุด แสดง 8 คลิปแรก",
+      "icon": "film-strip",
+      "sortOrder": 1,
+      "routable": false,
+      "dateField": "released",
+      "admin": {
+        "listColumns": [
+          "seconds"
+        ]
+      },
+      "supports": [
+        "drafts",
+        "revisions",
+        "search"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "ชื่อคลิป",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "featured_image",
+          "label": "ภาพปก (ภาพแนวตั้งจะแสดงเต็มใบให้เอง)",
+          "type": "image",
+          "required": true
+        },
+        {
+          "slug": "video_url",
+          "label": "ลิงก์คลิป Facebook",
+          "type": "url",
+          "required": true,
+          "validation": {
+            "pattern": "^https://"
+          }
+        },
+        {
+          "slug": "released",
+          "label": "วันที่ลงคลิป",
+          "type": "datetime",
+          "required": true,
+          "indexed": true
+        },
+        {
+          "slug": "seconds",
+          "label": "ความยาวคลิป (วินาที)",
+          "type": "integer",
+          "required": true,
+          "validation": {
+            "min": 1
+          }
+        },
+        {
+          "slug": "excerpt",
+          "label": "คำบรรยาย",
+          "type": "text",
+          "searchable": true
+        }
+      ]
+    },
+    {
+      "slug": "home",
+      "label": "หน้าแรก",
+      "labelSingular": "หน้าแรก",
+      "description": "ข้อความและภาพทุกส่วนของหน้าแรก ใช้รายการเดียวที่ slug เป็น home",
+      "icon": "house",
+      "sortOrder": 2,
+      "supports": [
+        "drafts",
+        "revisions",
+        "seo"
+      ],
+      "urlPattern": "/",
+      "fields": [
+        {
+          "slug": "title",
+          "label": "ชื่อรายการ (ไม่แสดงบนเว็บ)",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "hero_heading",
+          "label": "เปิดหน้า: หัวข้อ",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "hero_text",
+          "label": "เปิดหน้า: ข้อความ",
+          "type": "text"
+        },
+        {
+          "slug": "hero_button",
+          "label": "เปิดหน้า: ข้อความบนปุ่ม",
+          "type": "string"
+        },
+        {
+          "slug": "hit_heading",
+          "label": "หลังโลโก้แยก: ประโยคใหญ่ (ขึ้นบรรทัดใหม่ได้)",
+          "type": "text"
+        },
+        {
+          "slug": "hit_text",
+          "label": "หลังโลโก้แยก: ข้อความ",
+          "type": "text"
+        },
+        {
+          "slug": "works_heading",
+          "label": "ผลงาน: หัวข้อ",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "works_text",
+          "label": "ผลงาน: ข้อความ",
+          "type": "text"
+        },
+        {
+          "slug": "services_heading",
+          "label": "บริการ: หัวข้อ",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "services",
+          "label": "บริการ: แผ่นภาพ",
+          "type": "repeater",
+          "validation": {
+            "minItems": 2,
+            "maxItems": 5,
+            "subFields": [
+              {
+                "slug": "title",
+                "label": "ชื่อบริการ",
+                "type": "string",
+                "required": true
+              },
+              {
+                "slug": "text",
+                "label": "คำอธิบาย",
+                "type": "text"
+              },
+              {
+                "slug": "image",
+                "label": "ภาพ",
+                "type": "image",
+                "required": true
+              },
+              {
+                "slug": "focus",
+                "label": "จุดเด่นของภาพ ซ้าย 0 ถึงขวา 100",
+                "type": "integer"
+              }
+            ]
+          }
+        },
+        {
+          "slug": "behind_heading",
+          "label": "เบื้องหลัง: หัวข้อ",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "behind_text",
+          "label": "เบื้องหลัง: ข้อความ",
+          "type": "text"
+        },
+        {
+          "slug": "behind_image",
+          "label": "เบื้องหลัง: ภาพ (แนวตั้ง)",
+          "type": "image"
+        },
+        {
+          "slug": "behind_points",
+          "label": "เบื้องหลัง: จุดเด่น",
+          "type": "repeater",
+          "validation": {
+            "maxItems": 6,
+            "subFields": [
+              {
+                "slug": "strong",
+                "label": "คำเน้น",
+                "type": "string",
+                "required": true
+              },
+              {
+                "slug": "text",
+                "label": "ข้อความ",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "slug": "contact_heading",
+          "label": "ติดต่อ: หัวข้อ",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "contact_phone",
+          "label": "ติดต่อ: เบอร์โทร",
+          "type": "string"
+        },
+        {
+          "slug": "contact_messenger",
+          "label": "ติดต่อ: ลิงก์ Messenger",
+          "type": "url",
+          "validation": {
+            "pattern": "^https://"
+          }
+        },
+        {
+          "slug": "contact_email",
+          "label": "ติดต่อ: อีเมล",
+          "type": "string"
+        },
+        {
+          "slug": "contact_address",
+          "label": "ติดต่อ: ที่อยู่",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "name": "primary",
+      "label": "เมนูหลัก",
+      "items": [
+        {
+          "type": "custom",
+          "label": "ผลงาน",
+          "url": "/#works"
+        },
+        {
+          "type": "custom",
+          "label": "บริการ",
+          "url": "/#services"
+        },
+        {
+          "type": "custom",
+          "label": "เบื้องหลัง",
+          "url": "/#behind"
+        },
+        {
+          "type": "custom",
+          "label": "ติดต่อ",
+          "url": "/#contact"
+        }
+      ]
+    }
+  ],
+  "content": {
+    "works": [
+      {
+        "id": "idea-action-scene",
+        "slug": "idea-action-scene",
+        "status": "published",
+        "data": {
+          "title": "Idea for action scene",
+          "released": "2026-08-15T00:00:00.000Z",
+          "seconds": 21,
+          "video_url": "https://www.facebook.com/reel/2545791655908942/",
+          "excerpt": "ไอเดียสำหรับฉากแอ็กชัน คิวบู๊ระยะประชิดจากห้องซ้อม",
+          "featured_image": {
+            "$media": {
+              "file": "media/idea-action-scene.webp",
+              "alt": "นักแสดงสองคนซ้อมคิวบู๊ปัดอาวุธบนเบาะซ้อม"
+            }
+          }
+        }
+      },
+      {
+        "id": "dynamic-muaythai-ep01",
+        "slug": "dynamic-muaythai-ep01",
+        "status": "published",
+        "data": {
+          "title": "ไดนามิค-มวยไทย EP.01",
+          "released": "2026-04-23T00:00:00.000Z",
+          "seconds": 56,
+          "video_url": "https://www.facebook.com/reel/988778803601109/",
+          "excerpt": "ทุกวิดีโอไม่ใช่แค่ภาพเคลื่อนไหว แต่มันคือ “ภาษาของแบรนด์” ที่กำลังพูดแทนคุณ คม ชัด ดุดัน ในแบบที่รู้สึกได้",
+          "featured_image": {
+            "$media": {
+              "file": "media/dynamic-muaythai-ep01.webp",
+              "alt": "คู่ซ้อมมวยไทยเข้าคลุกวงในในค่ายมวย"
+            }
+          }
+        }
+      },
+      {
+        "id": "impact",
+        "slug": "impact",
+        "status": "published",
+        "data": {
+          "title": "แรงปะทะของอารมณ์",
+          "released": "2026-04-20T00:00:00.000Z",
+          "seconds": 78,
+          "video_url": "https://www.facebook.com/reel/4527923190866773/",
+          "excerpt": "เราไม่ได้แค่ถ่าย เราสร้าง “โมเมนต์” ที่คนจำ ทุกเฟรมมีจังหวะ ทุกซีนมีพลัง และทุกเรื่องเล่ามีความหมาย",
+          "featured_image": {
+            "$media": {
+              "file": "media/impact.webp",
+              "alt": "ชายสองคนยืนประจันหน้ากันใต้ทางด่วน"
+            }
+          }
+        }
+      },
+      {
+        "id": "every-frame",
+        "slug": "every-frame",
+        "status": "published",
+        "data": {
+          "title": "กระบวนการที่เราคุมทุกเฟรม",
+          "released": "2026-04-12T00:00:00.000Z",
+          "seconds": 66,
+          "video_url": "https://www.facebook.com/reel/1610593473530943/",
+          "excerpt": "ภาพที่คุณเห็นไม่ใช่เรื่องบังเอิญ นี่คือสิ่งที่เกิดขึ้นหลังกล้อง และนี่คือมาตรฐานของเรา",
+          "featured_image": {
+            "$media": {
+              "file": "media/every-frame.webp",
+              "alt": "นักแสดงในฉากแสงน้อยข้างกำแพงอิฐ"
+            }
+          }
+        }
+      },
+      {
+        "id": "workshop",
+        "slug": "workshop",
+        "status": "published",
+        "data": {
+          "title": "Workshop คนทำหนังแอ็กชัน",
+          "released": "2026-04-10T00:00:00.000Z",
+          "seconds": 25,
+          "video_url": "https://www.facebook.com/reel/962704059595610/",
+          "excerpt": "เบื้องหลังทุกซีนที่ทรงพลัง เริ่มต้นจากการ “ลงมือทำ” แบบจริงจัง Workshop นี้คือการยกระดับมาตรฐานของคนทำหนัง",
+          "featured_image": {
+            "$media": {
+              "file": "media/workshop.webp",
+              "alt": "นักแสดงสตันต์ห้อยสลิงตีลังกากลางอากาศพร้อมดาบ"
+            }
+          }
+        }
+      },
+      {
+        "id": "stories-become-weapons",
+        "slug": "stories-become-weapons",
+        "status": "published",
+        "data": {
+          "title": "Where Stories Become Weapons",
+          "released": "2026-04-09T00:00:00.000Z",
+          "seconds": 60,
+          "video_url": "https://www.facebook.com/reel/1584021102897905/",
+          "excerpt": "เปิดตัว Fight2Flim Production ทุกเฟรมคือการออกแบบ ทุกฉากคือการเล่าเรื่อง ทุกผลงานคือพลังที่ขับเคลื่อนด้วยภาพ",
+          "featured_image": {
+            "$media": {
+              "file": "media/stories-become-weapons.webp",
+              "alt": "ภาพซ้อนใบหน้านักแสดงกับอุโมงค์แสงเหลือง"
+            }
+          }
+        }
+      }
+    ],
+    "home": [
+      {
+        "id": "home",
+        "slug": "home",
+        "status": "published",
+        "data": {
+          "title": "หน้าแรก",
+          "hero_heading": "Where stories become weapons",
+          "hero_text": "ทีมผลิตภาพยนตร์ ซีรีส์ หนังสั้น และโฆษณา สายแอ็กชันที่คุมทุกเฟรมเอง",
+          "hero_button": "ดูผลงานล่าสุด",
+          "hit_heading": "If it doesn’t hit,\nwe don’t shoot.",
+          "hit_text": "เราไม่ได้แค่ “ถ่ายทำ” เรา “สร้างประสบการณ์” ที่กระแทกอารมณ์คนดู",
+          "works_heading": "อัปเดตผลงาน",
+          "works_text": "คลิปล่าสุดจากกองถ่ายและห้องซ้อม เลือกคลิปบนไทม์ไลน์ได้เลย ความกว้างของแต่ละคลิปคือความยาวจริง",
+          "services_heading": "จากไอเดีย สู่ภาพที่มีแรงกระแทก",
+          "services": [
+            {
+              "title": "ภาพยนตร์ ซีรีส์ ละคร",
+              "text": "งานเล่าเรื่องยาว Action และ Drama ที่ “รู้สึกได้” ไม่ใช่แค่ดูผ่าน",
+              "image": {
+                "$media": {
+                  "file": "media/impact.webp",
+                  "alt": "ชายสองคนยืนประจันหน้ากันใต้ทางด่วน"
+                }
+              },
+              "focus": 18
+            },
+            {
+              "title": "หนังสั้น",
+              "text": "โปรเจกต์เล่าเรื่องเข้มข้น จบในเวลาจำกัดแต่คนดูจำ",
+              "image": {
+                "$media": {
+                  "file": "media/stories-become-weapons.webp",
+                  "alt": "ภาพซ้อนใบหน้านักแสดงกับอุโมงค์แสงเหลือง"
+                }
+              },
+              "focus": 62
+            },
+            {
+              "title": "โฆษณา วิดีโอแบรนด์",
+              "text": "Cinematic Commercial ที่พูดด้วยภาษาของแบรนด์",
+              "image": {
+                "$media": {
+                  "file": "media/dynamic-muaythai-ep01.webp",
+                  "alt": "คู่ซ้อมมวยไทยเข้าคลุกวงในในค่ายมวย"
+                }
+              },
+              "focus": 41
+            },
+            {
+              "title": "Music Video และ Content",
+              "text": "คอนเทนต์ออนไลน์สายภาพจัดเต็ม",
+              "image": {
+                "$media": {
+                  "file": "media/idea-action-scene.webp",
+                  "alt": "นักแสดงสองคนซ้อมคิวบู๊ปัดอาวุธบนเบาะซ้อม"
+                }
+              },
+              "focus": 86
+            }
+          ],
+          "behind_heading": "เบื้องหลังทุกซีนที่ทรงพลัง เริ่มจากการลงมือทำจริง",
+          "behind_text": "สลิง ดาบ เบาะซ้อม และการนับจังหวะซ้ำจนแม่น เราซ้อมคิวบู๊และจัดเวิร์กช็อปเอง เพื่อให้แรงที่คนดูเห็นบนจอเป็นแรงจริง",
+          "behind_image": {
+            "$media": {
+              "file": "media/workshop.webp",
+              "alt": "นักแสดงสตันต์ห้อยสลิงตีลังกากลางอากาศพร้อมดาบ ระหว่าง Workshop"
+            }
+          },
+          "behind_points": [
+            {
+              "strong": "ดุดัน เข้มข้น",
+              "text": "จริงจังทุกมิติ"
+            },
+            {
+              "strong": "Cinematic Visual",
+              "text": "ระดับภาพยนตร์"
+            },
+            {
+              "strong": "Action และ Drama",
+              "text": "ที่รู้สึกได้"
+            },
+            {
+              "strong": "Mood & Tone ชัด",
+              "text": "มีลายเซ็นของตัวเอง"
+            }
+          ],
+          "contact_heading": "มีเรื่องจะเล่า ทักมาคุยกัน",
+          "contact_phone": "061 829 9998",
+          "contact_messenger": "https://m.me/Fight2Flim",
+          "contact_email": "anothainath83@gmail.com",
+          "contact_address": "316/36 ถ.อดุลยเดช ต.หมากแข้ง อ.เมือง จ.อุดรธานี 41000"
+        }
+      }
+    ]
+  }
+}

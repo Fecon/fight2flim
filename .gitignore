@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.emdash/
+data.db
+data.db-*
+uploads/
+npm-debug.log*
+.env
+.env.*
+!.env.example

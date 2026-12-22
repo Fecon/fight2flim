@@ -1,0 +1,33 @@
+---
+/* FIGHT and TO FILM slide in along the slash and collide. Scrolling pulls them apart again. */
+import type { ContentEntry } from 'emdash';
+import type { Home } from '../../emdash-env';
+interface Props { home: ContentEntry<Home> }
+const { data, edit } = Astro.props.home;
+const hit = (data.hit_heading ?? '').split('\n').filter((line) => line.trim());
+---
+<section class="hero" id="hero" aria-label="Fight2Flim Production">
+  <div class="stage">
+    <div class="shake">
+      <div class="wall" aria-hidden="true"></div>
+      <div class="under">
+        <p class="hit" {...edit.hit_heading}>{hit.map((line, i) => <>{i > 0 && ' '}<span>{line}</span></>)}</p>
+        {data.hit_text && <p class="hit-th" {...edit.hit_text}>{data.hit_text}</p>}
+      </div>
+      <div class="front">
+        <div class="logo" id="logo" role="img" aria-label="Fight to Film">
+          <i class="flash"></i>
+          <i class="slash"></i>
+          <div class="word w1"><img src="/img/logo-fight.webp" width="2820" height="1170" fetchpriority="high" alt=""></div>
+          <div class="word w2"><img src="/img/logo-tofilm.webp" width="2820" height="1170" fetchpriority="high" alt=""></div>
+        </div>
+        <div class="copy">
+          <h1 {...edit.hero_heading}>{data.hero_heading}</h1>
+          {data.hero_text && <p {...edit.hero_text}>{data.hero_text}</p>}
+          <a class="btn" href="#works" {...edit.hero_button}>{data.hero_button || 'ดูผลงานล่าสุด'}</a>
+        </div>
+      </div>
+      <canvas class="rain" aria-hidden="true"></canvas>
+    </div>
+  </div>
+</section>

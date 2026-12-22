@@ -67,7 +67,7 @@ for P, name in ((FIGHT, 'logo-fight'), (FILM, 'logo-tofilm')):
     alpha = ImageChops.multiply(edge, poly(P, 0.5))
     im = steel.convert('RGBA')
     im.putalpha(alpha)
-    out = f'assets/img/{name}.webp'
+    out = f'public/img/{name}.webp'
     # Try lossless first; if compact (<300KB), keep lossless for zero compression ringing
     im.save(out, lossless=True, quality=100, method=6)
     import os
@@ -111,14 +111,14 @@ combined = Image.alpha_composite(combined, layers['logo-tofilm'])
 
 # Crop tightly to visible logo region with subtle margin and resize to 1200x498
 logo_small = combined.resize((1200, 498), Image.LANCZOS)
-logo_small.save('assets/img/logo.webp', quality=96, alpha_quality=100, method=6)
+logo_small.save('public/img/logo.webp', quality=96, alpha_quality=100, method=6)
 import os
-print(f'Saved assets/img/logo.webp: {logo_small.size}, {os.path.getsize("assets/img/logo.webp")} bytes')
+print(f'Saved public/img/logo.webp: {logo_small.size}, {os.path.getsize("public/img/logo.webp")} bytes')
 
 # 5. Build crisp OpenGraph og.jpg (1200x630)
 og = Image.new('RGB', (1200, 630), (7, 9, 13))
 try:
-    wall = Image.open('assets/img/hero-wall.webp').convert('RGB').resize((1200, 630), Image.LANCZOS)
+    wall = Image.open('public/img/hero-wall.webp').convert('RGB').resize((1200, 630), Image.LANCZOS)
     og = Image.blend(og, wall, 0.85)
 except Exception:
     pass
@@ -129,5 +129,5 @@ spot = spot.filter(ImageFilter.GaussianBlur(120))
 og = Image.alpha_composite(og.convert('RGBA'), spot)
 og_logo = combined.resize((1060, 440), Image.LANCZOS)
 og.alpha_composite(og_logo, ((1200 - 1060) // 2, (630 - 440) // 2))
-og.convert('RGB').save('assets/img/og.jpg', quality=92, optimize=True)
-print(f'Saved assets/img/og.jpg: (1200, 630), {os.path.getsize("assets/img/og.jpg")} bytes')
+og.convert('RGB').save('public/img/og.jpg', quality=92, optimize=True)
+print(f'Saved public/img/og.jpg: (1200, 630), {os.path.getsize("public/img/og.jpg")} bytes')

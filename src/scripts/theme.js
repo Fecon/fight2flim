@@ -21,6 +21,7 @@ function onScroll() {
   top_.classList.toggle('solid', y > run + innerHeight * .8);
   top_.classList.toggle('away', y > lastY && y > run + innerHeight);
   lastY = y;
+  if (!fig) return;
   const r = fig.getBoundingClientRect();
   fig.style.setProperty('--y', clamp(1 - (r.top + r.height) / (innerHeight + r.height), 0, 1).toFixed(3));
 }
@@ -168,6 +169,7 @@ if (!calm.matches && 'IntersectionObserver' in window) {
 }
 
 /* ---------- works: the edit timeline, read from the <li> list ---------- */
+if ($('works')) {
 const works = $('works'), items = [...$('clips').children], line = $('line'), head = $('playhead');
 const mmss = s => (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0');
 const day = (iso, opt) => new Intl.DateTimeFormat('th-TH-u-ca-gregory', opt).format(new Date(iso + 'T00:00:00')).replace('ค.ศ. ', '');
@@ -184,7 +186,7 @@ const clips = items.map((li, i) => {
   s.textContent = day(d.date, { day: 'numeric', month: 'short' });
   li.append(b); b.append(img, s);
   b.onclick = () => show(i);
-  return { ...d, tall: 'tall' in d, src: img.getAttribute('src'), alt: img.alt, li, b };
+  return { ...d, tall: 'tall' in d, src: img.getAttribute('src'), srcset: img.srcset, alt: img.alt, li, b };
 });
 for (let s = 0; s < total - 14; s += 30) {
   const m = document.createElement('span');
@@ -198,7 +200,7 @@ function show(i) {
   if (i === now) return moveHead();
   const c = clips[i], first = now < 0, shot = document.createElement('div');
   shot.className = 'shot' + (c.tall ? ' tall' : '') + (first ? '' : ' in');
-  const pic = (cls, alt) => { const m = new Image(); m.src = c.src; m.alt = alt; m.className = cls; shot.append(m); };
+  const pic = (cls, alt) => { const m = new Image(); m.sizes = '(min-width: 860px) 65vw, 100vw'; m.srcset = c.srcset; m.src = c.src; m.alt = alt; m.className = cls; shot.append(m); };
   if (c.tall) pic('fill', '');
   pic('', c.alt);
   const screen = $('screen');
@@ -270,4 +272,5 @@ $('play').onclick = () => {
 $('p-close').onclick = () => player.close();
 player.addEventListener('click', e => { if (e.target === player) player.close(); });
 player.addEventListener('close', () => { $('p-frame').replaceChildren(); go(); });
+}
 }
