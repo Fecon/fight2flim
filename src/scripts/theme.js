@@ -7,16 +7,17 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 /* ---------- hero: scroll pulls the two words apart, scrolling back slams them together ---------- */
 const hero = $('hero'), stage = hero.querySelector('.stage'), top_ = $('top'), logo = $('logo');
 const copy = stage.querySelector('.copy'), fig = document.querySelector('.behind figure');
-let lastY = scrollY, queued = false, apart = false;
+let lastY = scrollY, queued = false, apart = false, currentP = 0;
 
 function onScroll() {
   queued = false;
   const y = scrollY, run = hero.offsetHeight - innerHeight;
   const t = clamp((y / run - .04) / .66, 0, 1), p = t * t * (3 - 2 * t);
+  currentP = p;
   stage.style.setProperty('--p', p.toFixed(4));
   copy.classList.toggle('gone', p > .25);
   if (p > .3) apart = true;
-  else if (apart && p < .004) { apart = false; if (!calm.matches) burst(.6); }
+  else if (apart && p < .004) { apart = false; if (!calm.matches) burst(.65); }
   top_.classList.toggle('past', p > .2);
   top_.classList.toggle('solid', y > run + innerHeight * .8);
   top_.classList.toggle('away', y > lastY && y > run + innerHeight);
@@ -29,46 +30,122 @@ const ask = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll
 addEventListener('scroll', ask, { passive: true });
 addEventListener('resize', ask);
 
-/* ---------- canvas: rain, plus sparks and steel shards from the impact ---------- */
+/* ---------- canvas: gritty dust motes, glowing floating embers, slash sparks & steel shards ---------- */
 const cv = stage.querySelector('.rain'), cx = cv.getContext('2d');
-let drops = [], bits = [], rainOn = false, raf = 0, W = 0, H = 0, prevT = 0;
+let dust = [], embers = [], bits = [], rainOn = false, raf = 0, W = 0, H = 0, prevT = 0;
 function sizeRain() {
-  W = cv.width = cv.clientWidth; H = cv.height = cv.clientHeight;
-  drops = Array.from({ length: clamp(W / 9, 50, 170) | 0 }, () => {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  dust = Array.from({ length: clamp(W / 16, 40, 95) | 0 }, () => {
     const z = Math.random();
-    return { x: Math.random() * W * 1.2, y: Math.random() * H, l: 14 + z * 34, v: 13 + z * 17, a: .06 + z * .17 };
+    return {
+      x: Math.random() * W, y: Math.random() * H,
+      vx: .08 + z * .22, vy: -(.06 + z * .18),
+      r: .6 + z * 1.2, a: .07 + z * .17, ph: Math.random() * Math.PI * 2
+    };
+  });
+  embers = Array.from({ length: clamp(W / 32, 22, 50) | 0 }, () => {
+    const z = Math.random();
+    return {
+      x: Math.random() * W, y: Math.random() * H,
+      vx: .18 + z * .55, vy: -(.22 + z * .68),
+      r: .8 + z * 2.1, a: .25 + z * .55,
+      ph: Math.random() * Math.PI * 2, fq: .018 + Math.random() * .035,
+      sw: .15 + Math.random() * .4
+    };
   });
 }
-const SLOPE = -.18;                       /* same angle as the slash */
-function heart() {                        /* impact point in canvas pixels */
+const SLOPE = -.172;                      /* primary slash angle (-9.8deg) */
+const BR_SLOPE = -.283;                   /* bottom-right laser angle (-15.8deg) */
+function heart() {                        /* primary impact point in canvas CSS pixels */
   const c = cv.getBoundingClientRect(), l = logo.getBoundingClientRect();
-  return { x: l.left - c.left + l.width * .68, y: l.top - c.top + l.height * .585, w: l.width };
+  return { x: l.left - c.left + l.width * .673, y: l.top - c.top + l.height * .58, w: l.width };
 }
-function burst(power) {
-  const o = heart(), n = clamp(W / 7, 70, 190) * power | 0;
+function brHeart() {                      /* bottom-right laser hotspot */
+  return { x: W * .76, y: H * .885, w: W * .55 };
+}
+function burst(power, origin, slope = SLOPE) {
+  const o = origin || heart();
+  const baseN = clamp(W / 6.5, 80, 210);
+  const n = Math.max(1, (baseN * power) | 0);
+  const scale = clamp(W / 1100, .55, 1.25);
+  const slashAng = Math.atan(slope);
   for (let i = 0; i < n; i++) {
-    const side = Math.random() < .5 ? -1 : 1, along = Math.random() ** 2 * o.w * .5 * side;
-    const speed = (4 + Math.random() * 22) * power * clamp(W / 1100, .55, 1.2), ang = Math.random() * Math.PI * 2;
+    const side = Math.random() < .5 ? -1 : 1;
+    const along = Math.random() ** 2 * o.w * .52 * side;
+    const u = Math.random();
+    const kind = u < .45 ? 'streak' : u < .8 ? 'ember' : 'steel';
+    let vx, vy;
+    if (kind === 'streak') {
+      const spd = (7 + Math.random() * 24) * power * scale;
+      const spread = (Math.random() - .5) * .36;
+      const ang = slashAng + (side < 0 ? Math.PI : 0) + spread;
+      vx = Math.cos(ang) * spd;
+      vy = Math.sin(ang) * spd;
+    } else {
+      const spd = (3.5 + Math.random() * 19) * power * scale;
+      const ang = Math.random() * Math.PI * 2;
+      vx = Math.cos(ang) * spd * .85 + side * spd * .5;
+      vy = Math.sin(ang) * spd * .72 - 1.8;
+    }
     bits.push({
-      x: o.x + along, y: o.y + along * SLOPE,
-      vx: Math.cos(ang) * speed * .8 + side * speed * .6, vy: Math.sin(ang) * speed * .7 - 2,
-      life: 1, fade: .012 + Math.random() * .025, steel: i % 5 === 0, s: 3 + Math.random() * 9, r: ang, w: Math.random() * .4 - .2
+      kind,
+      x: o.x + along, y: o.y + along * slope,
+      vx, vy,
+      life: 1,
+      fade: kind === 'streak' ? .018 + Math.random() * .026 : .011 + Math.random() * .022,
+      s: kind === 'steel' ? 3 + Math.random() * 9.5 : 1.2 + Math.random() * 2.2,
+      r: Math.random() * Math.PI * 2,
+      w: (Math.random() - .5) * .42
     });
   }
 }
 function drawBits(k) {
+  /* first pass: metallic tumbling steel shards (normal blend with rotating specular sheen) */
+  cx.globalCompositeOperation = 'source-over';
   for (const b of bits) {
-    b.x += b.vx * k; b.y += b.vy * k; b.vx *= .965 ** k; b.vy = b.vy * .975 ** k + .28 * k; b.life -= b.fade * k; b.r += b.w * k;
-    if (b.life <= 0) continue;
-    cx.globalAlpha = Math.min(1, b.life * 1.6);
-    if (b.steel) {
-      const c = Math.cos(b.r) * b.s, s = Math.sin(b.r) * b.s;
-      cx.fillStyle = '#c3d0db';
-      cx.beginPath(); cx.moveTo(b.x + c * 1.6, b.y + s * 1.6); cx.lineTo(b.x - s * .35, b.y + c * .35); cx.lineTo(b.x - c, b.y - s); cx.fill();
+    b.x += b.vx * k; b.y += b.vy * k;
+    const drag = b.kind === 'streak' ? .955 : .968;
+    b.vx *= drag ** k;
+    b.vy = b.vy * .974 ** k + (b.kind === 'ember' ? .14 : .25) * k;
+    b.life -= b.fade * k;
+    b.r += b.w * k;
+    if (b.life <= 0 || b.kind !== 'steel') continue;
+    cx.globalAlpha = Math.min(1, b.life * 1.7);
+    const c = Math.cos(b.r) * b.s, s = Math.sin(b.r) * b.s;
+    const glint = Math.abs(Math.sin(b.r * 1.5));
+    const v = Math.round(111 + glint * 130);
+    cx.fillStyle = `rgb(${v},${Math.min(255, v + 3)},${Math.min(255, v + 7)})`;
+    cx.beginPath();
+    cx.moveTo(b.x + c * 1.65, b.y + s * 1.65);
+    cx.lineTo(b.x - s * .38, b.y + c * .38);
+    cx.lineTo(b.x - c * 1.05, b.y - s * 1.05);
+    cx.fill();
+  }
+  /* second pass: glowing incandescent streaks & ember sparks (additive lighter blend) */
+  cx.globalCompositeOperation = 'lighter';
+  for (const b of bits) {
+    if (b.life <= 0 || b.kind === 'steel') continue;
+    const a = Math.min(1, b.life * 1.5);
+    if (b.kind === 'streak') {
+      const tx = b.x - b.vx * 1.75, ty = b.y - b.vy * 1.75;
+      cx.globalAlpha = a * .45;
+      cx.strokeStyle = '#d91c0d';
+      cx.lineWidth = 3 + b.life * 2.4;
+      cx.beginPath(); cx.moveTo(b.x, b.y); cx.lineTo(tx, ty); cx.stroke();
+      cx.globalAlpha = a;
+      cx.strokeStyle = b.life > .72 ? '#fff6e2' : b.life > .38 ? '#ff8838' : '#e83214';
+      cx.lineWidth = 1 + b.life * 1.3;
+      cx.beginPath(); cx.moveTo(b.x, b.y); cx.lineTo(tx, ty); cx.stroke();
     } else {
-      cx.strokeStyle = b.life > .75 ? '#fff0dd' : b.life > .4 ? '#ff8a52' : '#e8371f';
-      cx.lineWidth = 1 + b.life * 1.4;
-      cx.beginPath(); cx.moveTo(b.x, b.y); cx.lineTo(b.x - b.vx * 1.5, b.y - b.vy * 1.5); cx.stroke();
+      cx.globalAlpha = a * .42;
+      cx.fillStyle = '#e8240e';
+      cx.beginPath(); cx.arc(b.x, b.y, b.s * 2.1, 0, Math.PI * 2); cx.fill();
+      cx.globalAlpha = a;
+      cx.fillStyle = b.life > .65 ? '#ffe8c2' : '#ff7a36';
+      cx.beginPath(); cx.arc(b.x, b.y, b.s * .8, 0, Math.PI * 2); cx.fill();
     }
   }
   bits = bits.filter(b => b.life > 0);
@@ -76,17 +153,50 @@ function drawBits(k) {
 function rain(t) {
   if (!rainOn) return;
   const k = clamp((t - prevT) / 16.7, 0, 3); prevT = t;
+  cx.globalCompositeOperation = 'source-over';
   cx.clearRect(0, 0, W, H);
-  cx.strokeStyle = '#b9cfe2'; cx.lineWidth = 1;
-  for (const d of drops) {
-    d.y += d.v * k; d.x -= d.v * .17 * k;
-    if (d.y > H) { d.y = -d.l; d.x = Math.random() * W * 1.2; }
-    cx.globalAlpha = d.a;
-    cx.beginPath(); cx.moveTo(d.x, d.y); cx.lineTo(d.x + d.l * .17, d.y - d.l); cx.stroke();
+  const mood = clamp(1 - currentP * .75, .2, 1);
+
+  /* gritty dark-atmosphere dust / ash motes */
+  cx.fillStyle = '#cfd6de';
+  for (const d of dust) {
+    d.x += d.vx * k;
+    d.y += d.vy * k + Math.sin(t * .001 + d.ph) * .06 * k;
+    if (d.y < -6) { d.y = H + 6; d.x = Math.random() * W; }
+    if (d.x > W + 6) d.x = -6;
+    cx.globalAlpha = d.a * mood;
+    cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, Math.PI * 2); cx.fill();
   }
-  /* embers keep falling off the slash while the words are locked */
-  if (!apart && !stage.classList.contains('wait') && t > landed && Math.random() < .12 * k) burst(.012 + 1 / clamp(W / 7, 70, 190));
+
+  /* floating fiery crimson/orange ambient embers */
+  cx.globalCompositeOperation = 'lighter';
+  for (const e of embers) {
+    e.ph += e.fq * k;
+    e.x += (e.vx + Math.sin(e.ph) * e.sw) * k;
+    e.y += e.vy * k;
+    if (e.y < -12) { e.y = H + 12; e.x = Math.random() * W; }
+    if (e.x > W + 12) e.x = -12;
+    const flick = .55 + .45 * Math.sin(e.ph * 2.3);
+    const ea = e.a * flick * mood;
+    cx.globalAlpha = ea * .36;
+    cx.fillStyle = '#e8240e';
+    cx.beginPath(); cx.arc(e.x, e.y, e.r * 2.5, 0, Math.PI * 2); cx.fill();
+    cx.globalAlpha = ea * .82;
+    cx.fillStyle = '#ff6e2e';
+    cx.beginPath(); cx.arc(e.x, e.y, e.r, 0, Math.PI * 2); cx.fill();
+    cx.globalAlpha = ea;
+    cx.fillStyle = '#ffe6bf';
+    cx.beginPath(); cx.arc(e.x, e.y, e.r * .42, 0, Math.PI * 2); cx.fill();
+  }
+
+  /* continuous smoldering sparks from both the main logo slash & bottom-right laser */
+  if (!apart && !stage.classList.contains('wait') && t > landed) {
+    if (Math.random() < .15 * k) burst(.016 + 1 / clamp(W / 6.5, 80, 210));
+    if (Math.random() < .05 * k) burst(.01 + 1 / clamp(W / 6.5, 80, 210), brHeart(), BR_SLOPE);
+  }
   if (bits.length) drawBits(k);
+  cx.globalCompositeOperation = 'source-over';
+  cx.globalAlpha = 1;
   raf = requestAnimationFrame(rain);
 }
 sizeRain();
@@ -95,7 +205,8 @@ addEventListener('resize', sizeRain);
 /* ---------- the collision ---------- */
 let landed = Infinity;
 /* sparks fire when the slash ignites, so they stay on the CSS animation clock even if the first frames lag */
-logo.querySelector('.slash').addEventListener('animationstart', () => {
+logo.querySelector('.slash').addEventListener('animationstart', e => {
+  if (e.animationName !== 'ignite') return;
   landed = performance.now() + 900;
   if (!apart) burst(1);
 });
