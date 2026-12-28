@@ -156,6 +156,11 @@ h1{font-size:clamp(25px,3.1vw,46px);line-height:1.15;letter-spacing:-.015em}
 .works{background:var(--night);padding-block:clamp(64px,9vw,130px)}
 .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px;align-items:end;margin-bottom:clamp(28px,4vw,52px)}
 .head p{color:var(--fog);max-width:32em}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:clamp(18px,2.4vw,28px)}
+.cats button{min-height:46px;padding:0 24px;border:0;background:var(--steel);color:var(--ink);font:600 16px var(--display);cursor:pointer;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:background .2s}
+.cats button:hover{background:#2e4054}
+.cats [aria-pressed=true],.cats [aria-pressed=true]:hover{background:var(--ember);color:#fff}
+.cats button:focus-visible{outline-offset:-4px}
 .desk{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);background:var(--asphalt)}
 .monitor{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
 .shot{position:absolute;inset:0;overflow:hidden}
@@ -186,7 +191,7 @@ svg{width:22px;height:22px;fill:currentColor;flex:none}
 .ruler{position:relative;height:30px;border-bottom:1px solid var(--steel);font-size:13px;color:var(--fog);font-variant-numeric:tabular-nums}
 .ruler span{position:absolute;bottom:0;padding:0 0 4px 6px;border-left:1px solid var(--steel);line-height:1.3}
 .clips{display:flex;height:104px}.clips a{display:block;height:100%}
-.clips li{flex:1 1 0;position:relative}
+.clips li{flex:1 1 0;min-width:44px;position:relative}
 .clips button{position:absolute;inset:4px 1px 0;padding:0;border:0;overflow:hidden;background:var(--steel);color:#fff;cursor:pointer;text-align:left;font:500 14px var(--body)}
 .clips img{width:100%;height:100%;object-fit:cover;opacity:.5;transition:opacity .3s,transform .6s var(--cut)}
 .clips button:hover img{opacity:.85;transform:scale(1.05)}

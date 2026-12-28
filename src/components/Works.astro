@@ -1,11 +1,15 @@
 ---
 /* The edit timeline. theme.js reads each clip from its <li> data attributes. */
-import type { ContentEntry } from 'emdash';
+import type { ContentEntry, TaxonomyTerm } from 'emdash';
 import { Image } from 'emdash/ui';
 import type { Home, Work } from '../../emdash-env';
 import Icon from './Icon.astro';
-interface Props { home: ContentEntry<Home>; works: ContentEntry<Work>[] }
-const { home, works } = Astro.props;
+interface Props { home: ContentEntry<Home>; works: ContentEntry<Work>[]; categories: TaxonomyTerm[] }
+const { home, works, categories } = Astro.props;
+const slugsOf = (work: Work) => (work.terms?.category ?? []).map((term) => term.slug);
+/* a category without published clips has nothing to show, so it gets no button */
+const used = new Set(works.flatMap(({ data }) => slugsOf(data)));
+const filters = categories.filter(({ slug }) => used.has(slug));
 const bangkokDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' });
 const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > width;
 ---
@@ -15,6 +19,13 @@ const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > w
       <h2 {...home.edit.works_heading}>{home.data.works_heading}</h2>
       {home.data.works_text && <p {...home.edit.works_text}>{home.data.works_text}</p>}
     </div>
+
+    {filters.length > 0 && (
+      <div class="cats" id="cats" role="group" aria-label="หมวดหมู่ผลงาน">
+        <button type="button" data-cat="" aria-pressed="true">ทั้งหมด</button>
+        {filters.map(({ slug, label }) => <button type="button" data-cat={slug} aria-pressed="false">{label}</button>)}
+      </div>
+    )}
 
     <div class="desk">
       <div class="monitor" id="monitor">
@@ -40,15 +51,16 @@ const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > w
       <div class="track">
         <div class="ruler" id="ruler" aria-hidden="true"></div>
         <ol class="clips" id="clips">
-          {works.map(({ id, data }) => (
+          {works.map(({ id, data }, i) => (
             <li
               data-title={data.title}
               data-date={bangkokDay.format(new Date(data.released))}
               data-sec={data.seconds}
               data-video={data.video_url}
               data-text={data.excerpt ?? ''}
+              data-cats={JSON.stringify(slugsOf(data))}
               data-tall={isTall(data.featured_image) ? '' : undefined}
-            ><a href={`/works/${encodeURIComponent(id)}`}><Image image={data.featured_image} placeholder={false} loading="eager" sizes="(min-width: 860px) 30vw, 320px" /></a></li>
+            ><a href={`/works/${encodeURIComponent(id)}`}><Image image={data.featured_image} placeholder={false} loading={i < 8 ? 'eager' : 'lazy'} sizes="(min-width: 860px) 30vw, 320px" /></a></li>
           ))}
         </ol>
         <i class="head-line" id="playhead" aria-hidden="true"></i>

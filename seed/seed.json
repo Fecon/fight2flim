@@ -19,7 +19,7 @@
       "slug": "works",
       "label": "ผลงาน",
       "labelSingular": "ผลงาน",
-      "description": "คลิปบนไทม์ไลน์หน้าแรก เรียงจากวันที่ลงคลิปล่าสุด แสดง 8 คลิปแรก",
+      "description": "คลิปบนไทม์ไลน์หน้าแรก เรียงจากวันที่ลงคลิปล่าสุด กรองตามหมวดหมู่ได้",
       "icon": "film-strip",
       "group": "คลิป",
       "sortOrder": 1,
@@ -245,6 +245,22 @@
           "label": "ติดต่อ: ที่อยู่",
           "type": "text"
         }
+      ]
+    }
+  ],
+  "taxonomies": [
+    {
+      "name": "category",
+      "label": "หมวดหมู่",
+      "labelSingular": "หมวดหมู่",
+      "hierarchical": false,
+      "collections": ["works"],
+      "terms": [
+        { "slug": "film-series", "label": "ภาพยนตร์ ซีรีส์ ละคร" },
+        { "slug": "short-film", "label": "หนังสั้น" },
+        { "slug": "commercial", "label": "โฆษณา วิดีโอแบรนด์" },
+        { "slug": "mv", "label": "MV" },
+        { "slug": "content", "label": "Content" }
       ]
     }
   ],

@@ -1,5 +1,5 @@
 ---
-import { getEmDashCollection, getEmDashEntry, getSeoMeta, getSiteSettings } from 'emdash';
+import { getEmDashCollection, getEmDashEntry, getSeoMeta, getSiteSettings, getTaxonomyTermsWithCacheHint } from 'emdash';
 import Behind from '../components/Behind.astro';
 import Contact from '../components/Contact.astro';
 import Hero from '../components/Hero.astro';
@@ -9,9 +9,10 @@ import Works from '../components/Works.astro';
 import Base from '../layouts/Base.astro';
 import { businessGraph } from '../lib/seo';
 
-const [homeResult, worksResult, settings] = await Promise.all([
+const [homeResult, worksResult, categories, settings] = await Promise.all([
   getEmDashEntry('home', 'home'),
-  getEmDashCollection('works', { status: 'published', orderBy: { released: 'desc' }, limit: 8 }),
+  getEmDashCollection('works', { status: 'published', orderBy: { released: 'desc' }, limit: 100 }),
+  getTaxonomyTermsWithCacheHint('category', { includeCounts: false }),
   getSiteSettings(),
 ]);
 if (homeResult.error) throw homeResult.error;
@@ -19,6 +20,7 @@ if (worksResult.error) throw worksResult.error;
 if (Astro.cache?.enabled) {
   Astro.cache.set(homeResult.cacheHint);
   Astro.cache.set(worksResult.cacheHint);
+  Astro.cache.set(categories.cacheHint);
 }
 const home = homeResult.entry;
 const works = worksResult.entries;
@@ -42,7 +44,7 @@ const site = {
       <link rel="preload" as="image" href="/img/logo-crimson.webp">
     </Fragment>
     <Hero home={home} />
-    {works.length > 0 && <Works home={home} works={works} />}
+    {works.length > 0 && <Works home={home} works={works} categories={categories.data} />}
     <Services home={home} />
     <Behind home={home} />
     <Contact home={home} />

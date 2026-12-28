@@ -54,6 +54,8 @@ export function createPlugin() {
             if (!clip.seconds) check.push('ความยาวคลิป: ดึงไม่ได้ ใส่ 30 วินาทีไว้');
             if (!clip.text) check.push('คำบรรยาย: ไม่พบ เว้นว่างไว้');
 
+            check.push('หมวดหมู่: ยังไม่ได้เลือก');
+
             const { mediaId } = await media.upload(`clip-${clipKey(clip.url)!.id}`, cover.type, cover.bytes);
             try {
               const made = await content.create('works', {

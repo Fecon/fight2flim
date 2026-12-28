@@ -282,14 +282,13 @@ if (!calm.matches && 'IntersectionObserver' in window) {
 
 /* ---------- works: the edit timeline, read from the <li> list ---------- */
 if ($('works')) {
-const works = $('works'), items = [...$('clips').children], line = $('line'), head = $('playhead');
+const works = $('works'), items = [...$('clips').children], line = $('line'), head = $('playhead'), ruler = $('ruler');
 const mmss = s => (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0');
 const day = (iso, opt) => new Intl.DateTimeFormat('th-TH-u-ca-gregory', opt).format(new Date(iso + 'T00:00:00')).replace('ค.ศ. ', '');
-const total = items.reduce((n, li) => n + +li.dataset.sec, 0);
 const HOLD = 7000;
 let now = -1, spent = 0, auto = !calm.matches, seen = false, held = false, tick = 0, clock = 0;
 
-const clips = items.map((li, i) => {
+const all = items.map(li => {
   const d = li.dataset, img = li.querySelector('img'), page = li.querySelector('a').href;
   const b = document.createElement('button'), s = document.createElement('span');
   li.style.flexGrow = d.sec;
@@ -297,20 +296,38 @@ const clips = items.map((li, i) => {
   b.setAttribute('aria-label', `${d.title} ${day(d.date, { dateStyle: 'long' })} ความยาว ${mmss(+d.sec)}`);
   s.textContent = day(d.date, { day: 'numeric', month: 'short' });
   b.append(img, s); li.replaceChildren(b);
-  b.onclick = () => show(i);
-  return { ...d, page, tall: 'tall' in d, src: img.getAttribute('src'), srcset: img.srcset, alt: img.alt, li, b };
+  b.onclick = () => show(clips.findIndex(c => c.b === b));
+  return { ...d, cats: JSON.parse(d.cats), page, tall: 'tall' in d, src: img.getAttribute('src'), srcset: img.srcset, alt: img.alt, li, b };
 });
-for (let s = 0; s < total - 14; s += 30) {
-  const m = document.createElement('span');
-  m.textContent = mmss(s); m.style.left = s / total * 100 + '%';
-  $('ruler').append(m);
+let clips = all;                          /* the clips on the timeline: all, or one category */
+function layTrack() {
+  const total = clips.reduce((n, c) => n + +c.sec, 0);
+  all.forEach(c => { c.li.hidden = !clips.includes(c); });
+  ruler.parentElement.style.minWidth = Math.max(900, clips.length * 112) + 'px';
+  /* widen the marks when long clips would crowd them */
+  const room = ruler.offsetWidth / 60, gap = [30, 60, 120, 300, 600, 1800].find(g => total / g <= room) ?? 3600;
+  ruler.replaceChildren();
+  for (let s = 0; s === 0 || s < total - gap / 2; s += gap) {
+    const m = document.createElement('span');
+    m.textContent = mmss(s); m.style.left = s / total * 100 + '%';
+    ruler.append(m);
+  }
+}
+function pick(cat) {
+  const c = clips[now];
+  clips = cat ? all.filter(x => x.cats.includes(cat)) : all;
+  for (const b of $('cats').children) b.setAttribute('aria-pressed', b.dataset.cat === cat);
+  layTrack();
+  c.b.removeAttribute('aria-current');
+  now = -1; show(Math.max(0, clips.indexOf(c)), c);
 }
 
-function show(i) {
+/* from: the clip on screen when the list has just been filtered */
+function show(i, from = clips[now]) {
   i = (i + clips.length) % clips.length;
   spent = 0;
   if (i === now) return moveHead();
-  const c = clips[i], first = now < 0, shot = document.createElement('div');
+  const c = clips[i], first = !from, shot = document.createElement('div');
   shot.className = 'shot' + (c.tall ? ' tall' : '') + (first ? '' : ' in');
   const pic = (cls, alt) => { const m = new Image(); m.sizes = '(min-width: 860px) 65vw, 100vw'; m.srcset = c.srcset; m.src = c.src; m.alt = alt; m.className = cls; shot.append(m); };
   if (c.tall) pic('fill', '');
@@ -352,6 +369,7 @@ function setAuto(v) {
   $('auto').setAttribute('aria-label', v ? 'หยุดเลื่อนอัตโนมัติ' : 'เลื่อนอัตโนมัติ');
   go();
 }
+$('cats')?.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.cat); });
 $('prev').onclick = () => show(now - 1);
 $('next').onclick = () => show(now + 1);
 $('auto').onclick = () => setAuto(!auto);
@@ -368,7 +386,7 @@ desk.addEventListener('focusout', () => { held = false; go(); });
 const deskWatch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { threshold: .4 });
 deskWatch.observe(desk);
 addEventListener('resize', moveHead);
-show(0); setAuto(auto);
+layTrack(); show(0); setAuto(auto);
 
 /* ---------- player ---------- */
 const player = $('player');
