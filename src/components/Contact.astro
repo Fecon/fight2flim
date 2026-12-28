@@ -1,8 +1,9 @@
 ---
 import type { ContentEntry } from 'emdash';
 import type { Home } from '../../emdash-env';
+import { ui, type Lang } from '../lib/i18n';
 import { intlPhone } from '../lib/seo';
-interface Props { home: ContentEntry<Home> }
+interface Props { home: ContentEntry<Home>; lang: Lang }
 const { data, edit } = Astro.props.home;
 const phone = data.contact_phone?.trim();
 const tel = intlPhone(phone);
@@ -12,7 +13,7 @@ const tel = intlPhone(phone);
     <h2 data-slice {...edit.contact_heading}>{data.contact_heading}</h2>
     {phone && <a class="tel" data-slice href={`tel:${tel}`} {...edit.contact_phone}>{phone}</a>}
     <div class="ways">
-      {data.contact_messenger && <a class="btn dark" href={data.contact_messenger} target="_blank" rel="noopener">ส่งข้อความ</a>}
+      {data.contact_messenger && <a class="btn dark" href={data.contact_messenger} target="_blank" rel="noopener">{ui[Astro.props.lang].message}</a>}
       {data.contact_email && <a href={`mailto:${data.contact_email}`} {...edit.contact_email}>{data.contact_email}</a>}
       {data.contact_address && <address {...edit.contact_address}>{data.contact_address}</address>}
     </div>

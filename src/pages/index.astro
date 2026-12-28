@@ -1,5 +1,5 @@
 ---
-import { getEmDashCollection, getEmDashEntry, getSeoMeta, getSiteSettings, getTaxonomyTermsWithCacheHint } from 'emdash';
+import { getEmDashEntry, getSeoMeta, getSiteSettings, getTaxonomyTermsWithCacheHint } from 'emdash';
 import Behind from '../components/Behind.astro';
 import Contact from '../components/Contact.astro';
 import Hero from '../components/Hero.astro';
@@ -7,26 +7,34 @@ import JsonLd from '../components/JsonLd.astro';
 import Services from '../components/Services.astro';
 import Works from '../components/Works.astro';
 import Base from '../layouts/Base.astro';
+import { langOf, ui } from '../lib/i18n';
 import { businessGraph } from '../lib/seo';
+import { listClips } from '../lib/works';
 
-const [homeResult, worksResult, categories, settings] = await Promise.all([
-  getEmDashEntry('home', 'home'),
-  getEmDashCollection('works', { status: 'published', orderBy: { released: 'desc' }, limit: 100 }),
-  getTaxonomyTermsWithCacheHint('category', { includeCounts: false }),
+const lang = langOf(Astro);
+const t = ui[lang];
+
+const [homeResult, works, categories, labels, settings] = await Promise.all([
+  getEmDashEntry('home', 'home', { locale: lang }) /* Thai until someone translates it */,
+  listClips(lang, 100),
+  getTaxonomyTermsWithCacheHint('category', { includeCounts: false, locale: 'th' }),
+  lang === 'en' ? getTaxonomyTermsWithCacheHint('category', { includeCounts: false, locale: 'en' }) : null,
   getSiteSettings(),
 ]);
 if (homeResult.error) throw homeResult.error;
-if (worksResult.error) throw worksResult.error;
 if (Astro.cache?.enabled) {
   Astro.cache.set(homeResult.cacheHint);
-  Astro.cache.set(worksResult.cacheHint);
+  works.cacheHints.forEach((hint) => Astro.cache.set(hint));
   Astro.cache.set(categories.cacheHint);
+  if (labels) Astro.cache.set(labels.cacheHint);
 }
 const home = homeResult.entry;
-const works = worksResult.entries;
+/* clips carry the Thai term slugs, so English only swaps the labels */
+const label = new Map(labels?.data.map((term) => [term.translationGroup, term.label]));
+const filters = categories.data.map((term) => ({ slug: term.slug, label: label.get(term.translationGroup) ?? term.label }));
 /* used until someone fills in the SEO panel of the home entry */
-const description = 'Fight2Flim Production ไฟต์ทูฟิล์ม ทีมผลิตภาพยนตร์ ละคร ซีรีส์ หนังสั้น โฆษณา และ Music Video สายแอ็กชัน อุดรธานี';
-const seo = home && getSeoMeta(home, { defaultTitle: 'ทีมผลิตภาพยนตร์ ซีรีส์ โฆษณา สายแอ็กชัน อุดรธานี', defaultDescription: description });
+const description = t.homeDescription;
+const seo = home && getSeoMeta(home, { defaultTitle: t.homeTitle, defaultDescription: description });
 const site = {
   origin: new URL(settings?.url || Astro.url.origin).origin,
   name: settings?.title || 'Fight2Flim Production',
@@ -35,7 +43,7 @@ const site = {
 };
 ---
 {home ? (
-  <Base title={seo?.title} description={description} content={{ collection: 'home', id: home.data.id, slug: home.id }}>
+  <Base title={seo?.title} description={description} canonicalPath={homeResult.fallbackLocale && '/'} content={{ collection: 'home', id: home.data.id, slug: home.id }}>
     <Fragment slot="head">
       <JsonLd data={businessGraph(home.data, site)} />
       <link rel="preload" as="image" href="/img/logo-fight.webp">
@@ -44,10 +52,10 @@ const site = {
       <link rel="preload" as="image" href="/img/logo-crimson.webp">
     </Fragment>
     <Hero home={home} />
-    {works.length > 0 && <Works home={home} works={works} categories={categories.data} />}
+    {works.clips.length > 0 && <Works home={home} works={works.clips} categories={filters} lang={lang} />}
     <Services home={home} />
     <Behind home={home} />
-    <Contact home={home} />
+    <Contact home={home} lang={lang} />
     <script>import '../scripts/theme.js';</script>
   </Base>
 ) : (

@@ -1,34 +1,51 @@
 ---
 /* One page per clip, so each video can be found and shared on its own. */
 import { getImage } from 'astro:assets';
-import { getEmDashCollection, getEmDashEntry, getSeoMeta, getSiteSettings } from 'emdash';
+import { getEmDashEntry, getSeoMeta, getSiteSettings, getTranslations } from 'emdash';
 import { Image } from 'emdash/ui';
 import JsonLd from '../../components/JsonLd.astro';
 import Base from '../../layouts/Base.astro';
+import { formatDay, langOf, localePath, ui } from '../../lib/i18n';
 import { clipGraph } from '../../lib/seo';
 import { embedUrl, siteOf } from '../../lib/video.js';
+import { listClips } from '../../lib/works';
 
-const [{ entry, error, cacheHint }, othersResult, settings] = await Promise.all([
-  getEmDashEntry('works', Astro.params.slug!),
-  getEmDashCollection('works', { status: 'published', orderBy: { released: 'desc' }, limit: 9 }),
+const lang = langOf(Astro);
+const t = ui[lang];
+const pathOf = (to: 'th' | 'en', slug: string) => localePath(to, `/works/${encodeURIComponent(slug)}`);
+
+const [{ entry, error, cacheHint, fallbackLocale }, latest, settings] = await Promise.all([
+  getEmDashEntry('works', Astro.params.slug!, { locale: lang }),
+  listClips(lang, 9),
   getSiteSettings(),
 ]);
 if (error) throw error;
 if (!entry) return Astro.rewrite('/404');
 if (Astro.cache?.enabled) {
   Astro.cache.set(cacheHint);
-  Astro.cache.set(othersResult.cacheHint);
+  latest.cacheHints.forEach((hint) => Astro.cache.set(hint));
 }
 const { data, edit } = entry;
-const others = othersResult.entries.filter((work) => work.id !== entry.id).slice(0, 8);
+const slug = data.slug ?? data.id;
+const { translations } = await getTranslations('works', data.id);
+const slugIn = (locale: string) => translations.find((item) => item.locale === locale && item.status === 'published')?.slug;
+/* a Thai address under /en moves to the English one once the clip is translated */
+const translated = fallbackLocale && slugIn(lang);
+if (translated && translated !== slug) return Astro.redirect(pathOf(lang, translated));
+const other = lang === 'en' ? 'th' : 'en';
+/* an untranslated clip answers under /en with its Thai text, and points search engines to the Thai page */
+const otherSlug = slugIn(other) ?? (lang === 'th' ? slug : undefined);
+const path = pathOf(fallbackLocale ? 'th' : lang, slug);
+const others = latest.clips.filter((clip) => clip.slug !== slug).slice(0, 8);
 const siteName = settings?.title || 'Fight2Flim Production';
 const origin = new URL(settings?.url || Astro.url.origin).origin;
-const url = `${origin}/works/${encodeURIComponent(entry.id)}`;
+const url = origin + path;
 const seo = getSeoMeta(entry);
-const description = seo.description || `${data.title} คลิปผลงานจาก ${siteName}`;
+const description = seo.description || t.clipDescription(data.title, siteName);
 const released = new Date(data.released);
-const date = new Intl.DateTimeFormat('th-TH-u-ca-gregory', { dateStyle: 'long', timeZone: 'Asia/Bangkok' }).format(released).replace('ค.ศ. ', '');
+const date = formatDay(lang, released, { dateStyle: 'long', timeZone: 'Asia/Bangkok' });
 const isoDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(released);
+const length = `${Math.floor(data.seconds / 60)}:${String(data.seconds % 60).padStart(2, '0')}`;
 const { width = 0, height = 0 } = data.featured_image;
 
 /* through /_image: robots.txt keeps crawlers out of /_emdash, where the original lives */
@@ -37,27 +54,27 @@ const cover = key
   ? new URL((await getImage({ src: `${Astro.url.origin}/_emdash/api/media/file/${key}`, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src, origin).href
   : `${origin}/img/og.jpg`;
 ---
-<Base title={seo.title} description={description} image={cover} content={{ collection: 'works', id: data.id, slug: entry.id }}>
-  <JsonLd slot="head" data={clipGraph(data, { origin, name: siteName }, url, cover, description)} />
+<Base title={seo.title} description={description} image={cover} canonicalPath={path} otherPath={otherSlug && pathOf(other, otherSlug)} content={{ collection: 'works', id: data.id, slug: entry.id }}>
+  <JsonLd slot="head" data={clipGraph(data, { origin, name: siteName, home: origin + localePath(lang, '/') }, url, cover, description)} />
   <article class="clip wrap">
-    <a class="back" href="/#works">ผลงานทั้งหมด</a>
+    <a class="back" href={localePath(lang, '/#works')}>{t.allWorks}</a>
     <h1 {...edit.title}>{data.title}</h1>
-    <p class="meta"><time datetime={isoDay}>{date}</time><span>{Math.floor(data.seconds / 60)}:{String(data.seconds % 60).padStart(2, '0')} นาที</span></p>
+    <p class="meta"><time datetime={isoDay}>{date}</time><span>{t.minutes(length)}</span></p>
     <div class:list={['frame', { tall: height > width }]}>
       <iframe src={embedUrl(data.video_url)} title={data.title} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
     </div>
     {data.excerpt && <p class="lead" {...edit.excerpt}>{data.excerpt}</p>}
     <p class="go">
-      <a class="btn" href="/#contact">คุยงานกับเรา</a>
-      <a href={data.video_url} target="_blank" rel="noopener">เปิดดูใน {siteOf(data.video_url)}</a>
+      <a class="btn" href={localePath(lang, '/#contact')}>{t.talk}</a>
+      <a href={data.video_url} target="_blank" rel="noopener">{t.openIn(siteOf(data.video_url))}</a>
     </p>
   </article>
   {others.length > 0 && (
     <section class="more wrap">
-      <h2>ผลงานอื่น</h2>
+      <h2>{t.moreWorks}</h2>
       <ul>
         {others.map((work) => (
-          <li><a href={`/works/${encodeURIComponent(work.id)}`}>
+          <li><a href={pathOf(lang, work.slug)}>
             <Image image={work.data.featured_image} alt="" placeholder={false} sizes="(min-width: 860px) 25vw, 50vw" />
             <span>{work.data.title}</span>
           </a></li>

@@ -32,7 +32,7 @@ function AddFromLink() {
       <div>
         <h1 className="text-2xl font-semibold">เพิ่มจากลิงก์</h1>
         <p className="text-kumo-subtle" style={{ marginTop: 6 }}>
-          วางลิงก์คลิป YouTube หรือ Facebook ที่เป็นสาธารณะ ระบบจะสร้างผลงานเป็นฉบับร่างให้ตรวจก่อนเผยแพร่
+          วางลิงก์คลิป YouTube หรือ Facebook ที่เป็นสาธารณะ ระบบจะแปลและสร้างฉบับร่างไทยกับอังกฤษให้ตรวจก่อนเผยแพร่
         </p>
       </div>
       <form onSubmit={submit} style={{ display: 'grid', gap: 12, justifyItems: 'start' }}>
@@ -41,7 +41,7 @@ function AddFromLink() {
             placeholder="https://www.youtube.com/watch?v=…" onChange={(e) => setUrl(e.target.value)} />
         </div>
         <Button type="submit" variant="primary" loading={busy} disabled={busy || !url.trim()}>
-          {busy ? 'กำลังดึงข้อมูล' : 'ดึงข้อมูล'}
+          {busy ? 'กำลังดึงข้อมูลและแปล' : 'ดึงข้อมูล'}
         </Button>
       </form>
       {error && <p role="alert" className="text-kumo-danger">{error}</p>}
@@ -60,8 +60,13 @@ function AddFromLink() {
             </div>
           )}
           <p><a className="text-kumo-link underline" href={`/_emdash/admin/content/works/${done.id}`}>
-            {done.existing ? 'เปิดผลงานนี้' : 'เปิดเพื่อตรวจและเผยแพร่'}
+            {done.existing ? 'เปิดผลงานนี้' : done.english ? 'ตรวจและเผยแพร่ฉบับไทย' : 'เปิดเพื่อตรวจและเผยแพร่'}
           </a></p>
+          {done.english && (
+            <p><a className="text-kumo-link underline" href={`/_emdash/admin/content/works/${done.english.id}`}>
+              ตรวจและเผยแพร่ฉบับอังกฤษ: {done.english.title}
+            </a></p>
+          )}
         </div>
       )}
     </section>

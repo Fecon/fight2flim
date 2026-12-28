@@ -1,6 +1,8 @@
 /* Fight2Flim theme motion. No dependencies. */
+import { formatDay, ui } from '../lib/i18n';
 import { embedUrl, siteOf } from '../lib/video.js';
 {
+const lang = document.documentElement.lang === 'en' ? 'en' : 'th', t = ui[lang];
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -284,7 +286,7 @@ if (!calm.matches && 'IntersectionObserver' in window) {
 if ($('works')) {
 const works = $('works'), items = [...$('clips').children], line = $('line'), head = $('playhead'), ruler = $('ruler');
 const mmss = s => (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0');
-const day = (iso, opt) => new Intl.DateTimeFormat('th-TH-u-ca-gregory', opt).format(new Date(iso + 'T00:00:00')).replace('ค.ศ. ', '');
+const day = (iso, opt) => formatDay(lang, new Date(iso + 'T00:00:00'), opt);
 const HOLD = 7000;
 let now = -1, spent = 0, auto = !calm.matches, seen = false, held = false, tick = 0, clock = 0;
 
@@ -293,7 +295,7 @@ const all = items.map(li => {
   const b = document.createElement('button'), s = document.createElement('span');
   li.style.flexGrow = d.sec;
   b.type = 'button';
-  b.setAttribute('aria-label', `${d.title} ${day(d.date, { dateStyle: 'long' })} ความยาว ${mmss(+d.sec)}`);
+  b.setAttribute('aria-label', t.clipLabel(d.title, day(d.date, { dateStyle: 'long' }), mmss(+d.sec)));
   s.textContent = day(d.date, { day: 'numeric', month: 'short' });
   b.append(img, s); li.replaceChildren(b);
   b.onclick = () => show(clips.findIndex(c => c.b === b));
@@ -338,11 +340,11 @@ function show(i, from = clips[now]) {
   setTimeout(() => { while (shot.isConnected && shot.previousSibling) shot.previousSibling.remove(); }, 900);
 
   $('w-date').textContent = day(c.date, { dateStyle: 'long' }); $('w-date').dateTime = c.date;
-  $('w-dur').textContent = mmss(+c.sec) + ' นาที';
+  $('w-dur').textContent = t.minutes(mmss(+c.sec));
   $('w-title').textContent = c.title; $('w-title').href = c.page;
   $('w-text').textContent = c.text;
   $('w-link').href = c.video; $('w-link').dataset.site = siteOf(c.video); $('w-link').lastElementChild.textContent = siteOf(c.video);
-  $('count').textContent = `คลิป ${i + 1} จาก ${clips.length}`;
+  $('count').textContent = t.count(i + 1, clips.length);
   if (!first) { const n = $('info'); n.classList.remove('swap'); void n.offsetWidth; n.classList.add('swap'); }
   clips[now]?.b.removeAttribute('aria-current');
   c.b.setAttribute('aria-current', 'true');
@@ -366,7 +368,7 @@ function step(t) {
 const go = () => { clock = 0; cancelAnimationFrame(tick); tick = requestAnimationFrame(step); };
 function setAuto(v) {
   auto = v; works.classList.toggle('stopped', !v);
-  $('auto').setAttribute('aria-label', v ? 'หยุดเลื่อนอัตโนมัติ' : 'เลื่อนอัตโนมัติ');
+  $('auto').setAttribute('aria-label', v ? t.autoStop : t.autoStart);
   go();
 }
 $('cats')?.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.cat); });
@@ -397,7 +399,7 @@ $('play').onclick = () => {
   f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   f.allowFullscreen = true; f.title = c.title;
   $('p-frame').replaceChildren(f);
-  $('p-title').textContent = c.title; $('p-link').href = c.video; $('p-link').textContent = 'เปิดดูใน ' + siteOf(c.video);
+  $('p-title').textContent = c.title; $('p-link').href = c.video; $('p-link').textContent = t.openIn(siteOf(c.video));
   player.showModal();
 };
 $('p-close').onclick = () => player.close();

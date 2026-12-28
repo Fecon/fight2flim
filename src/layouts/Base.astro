@@ -3,6 +3,7 @@ import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from 'emdash';
 import { createPublicPageContext } from 'emdash/page';
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from 'emdash/ui';
 import Icon from '../components/Icon.astro';
+import { langOf, localePath, ui } from '../lib/i18n';
 import '../styles/theme.css';
 
 interface Props {
@@ -11,13 +12,22 @@ interface Props {
   /** share image, full URL */
   image?: string;
   noindex?: boolean;
+  /** this page in the other language; its home page when left out */
+  otherPath?: string;
+  /** the page search engines should list, when this one only repeats it */
+  canonicalPath?: string;
   content?: { collection: string; id: string; slug?: string | null };
 }
-const { title, description, image, noindex, content } = Astro.props;
+const { title, description, image, noindex, otherPath, canonicalPath, content } = Astro.props;
+const lang = langOf(Astro);
+const t = ui[lang];
+const other = lang === 'en' ? 'th' : 'en';
+const trim = (path: string) => path.replace(/\/+$/, '') || '/';
+const paths = { [lang]: trim(Astro.originPathname), [other]: otherPath ?? localePath(other, '/') };
 
 const [settingsResult, menuResult] = await Promise.all([
   getSiteSettingsWithCacheHint(),
-  getMenuWithCacheHint('primary'),
+  getMenuWithCacheHint('primary', { locale: lang }),
 ]);
 if (Astro.cache?.enabled) {
   Astro.cache.set(settingsResult.cacheHint);
@@ -40,7 +50,7 @@ const page = createPublicPageContext({
   title: fullTitle,
   pageTitle: title ?? siteTitle,
   description: description || settings?.tagline || undefined,
-  canonical: noindex ? undefined : new URL(Astro.url.pathname, origin).href,
+  canonical: noindex ? undefined : new URL(canonicalPath ?? trim(Astro.url.pathname), origin).href,
   image: image ?? new URL('/img/og.jpg', origin).href, // share cards need a full URL
   seo: { robots: noindex ? 'noindex' : 'index, follow, max-image-preview:large, max-video-preview:-1' },
   siteUrl: origin,
@@ -49,13 +59,14 @@ const page = createPublicPageContext({
 });
 ---
 <!doctype html>
-<html lang="th">
+<html lang={lang}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{fullTitle}</title>
 <EmDashHead page={page} />
-<meta property="og:locale" content="th_TH">
+<meta property="og:locale" content={t.ogLocale}>
+<meta property="og:locale:alternate" content={ui[other].ogLocale}>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -68,20 +79,24 @@ const page = createPublicPageContext({
 </head>
 <body>
 <EmDashBodyStart page={page} />
-<a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+<a class="skip" href="#main">{t.skip}</a>
 <header class="top" id="top">
-  <a class="brand" href="/#hero" aria-label={`${siteTitle} หน้าแรก`}><img src="/img/logo.webp" width="1200" height="498" alt="Fight to Film"></a>
-  <nav aria-label="เมนูหลัก">
-    {menu.map((item) => <a href={item.url} target={item.target} rel={item.target === '_blank' ? 'noopener' : undefined}>{item.label}</a>)}
+  <a class="brand" href={localePath(lang, '/#hero')} aria-label={`${siteTitle} ${t.home}`}><img src="/img/logo.webp" width="1200" height="498" alt="Fight to Film"></a>
+  <nav aria-label={t.mainMenu}>
+    {menu.map((item) => <a href={localePath(lang, item.url)} target={item.target} rel={item.target === '_blank' ? 'noopener' : undefined}>{item.label}</a>)}
+    <span class="langs" role="group" aria-label={t.language}>
+      <a href={paths.th} lang="th" hreflang="th" aria-label="ภาษาไทย" aria-current={lang === 'th' ? 'true' : undefined}>TH</a>
+      <a href={paths.en} lang="en" hreflang="en" aria-label="English" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+    </span>
   </nav>
 </header>
 <main id="main" tabindex="-1"><slot /></main>
 <footer>
   <div class="wrap">
     <img src="/img/logo.webp" width="1200" height="498" alt="Fight to Film" loading="lazy">
-    <p>{siteTitle} ไฟต์ทูฟิล์ม<small>© {year} {siteTitle} สงวนลิขสิทธิ์</small></p>
+    <p>{siteTitle}{lang === 'th' && ' ไฟต์ทูฟิล์ม'}<small>© {year} {siteTitle} {t.rights}</small></p>
     {facebookUrl && <a href={facebookUrl} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" /></a>}
-    <a href="/#hero" aria-label="กลับขึ้นบน"><Icon name="up" /></a>
+    <a href={localePath(lang, '/#hero')} aria-label={t.toTop}><Icon name="up" /></a>
   </div>
 </footer>
 <EmDashBodyEnd page={page} />

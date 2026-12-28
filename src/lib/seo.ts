@@ -11,7 +11,8 @@ export const intlPhone = (phone?: string) => phone?.replace(/[^\d+]/g, '').repla
 function postalAddress(line?: string) {
   const text = line?.trim();
   if (!text) return undefined;
-  const [, street, city, region, postalCode] = text.match(/^(.*?)\s*อ\.\s*(\S+)\s+จ\.\s*(\S+)\s+(\d{5})$/) ?? [];
+  /* Thai "… อ.city จ.region 41000" or English "…, city, region 41000" */
+  const [, street, city, region, postalCode] = text.match(/^(.*?)\s*อ\.\s*(\S+)\s+จ\.\s*(\S+)\s+(\d{5})$/) ?? text.match(/^(.*),\s*([^,]+),\s*([^,]+?)\s+(\d{5})$/) ?? [];
   return {
     '@type': 'PostalAddress',
     streetAddress: street || text,
@@ -33,7 +34,7 @@ export function businessGraph(home: Home, site: { origin: string; name: string; 
         url: site.origin,
         name: site.name,
         alternateName: altNames,
-        inLanguage: 'th',
+        inLanguage: ['th', 'en'],
         publisher: { '@id': id },
       },
       {
@@ -58,7 +59,7 @@ export function businessGraph(home: Home, site: { origin: string; name: string; 
   };
 }
 
-export function clipGraph(work: Work, site: { origin: string; name: string }, url: string, thumbnail: string, description: string) {
+export function clipGraph(work: Work, site: { origin: string; name: string; home: string }, url: string, thumbnail: string, description: string) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -77,7 +78,7 @@ export function clipGraph(work: Work, site: { origin: string; name: string }, ur
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: site.name, item: `${site.origin}/` },
+          { '@type': 'ListItem', position: 1, name: site.name, item: site.home },
           { '@type': 'ListItem', position: 2, name: work.title, item: url },
         ],
       },

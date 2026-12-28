@@ -1,6 +1,7 @@
 {
   "$schema": "https://emdashcms.com/seed.schema.json",
   "version": "1",
+  "defaultLocale": "th",
   "meta": {
     "name": "Fight2Flim",
     "description": "เว็บ Fight2Flim Production: ผลงาน บริการ เบื้องหลัง และติดต่อ",
@@ -256,11 +257,27 @@
       "hierarchical": false,
       "collections": ["works"],
       "terms": [
-        { "slug": "film-series", "label": "ภาพยนตร์ ซีรีส์ ละคร" },
-        { "slug": "short-film", "label": "หนังสั้น" },
-        { "slug": "commercial", "label": "โฆษณา วิดีโอแบรนด์" },
-        { "slug": "mv", "label": "MV" },
-        { "slug": "content", "label": "Content" }
+        { "id": "term:film-series:th", "slug": "film-series", "label": "ภาพยนตร์ ซีรีส์ ละคร" },
+        { "id": "term:short-film:th", "slug": "short-film", "label": "หนังสั้น" },
+        { "id": "term:commercial:th", "slug": "commercial", "label": "โฆษณา วิดีโอแบรนด์" },
+        { "id": "term:mv:th", "slug": "mv", "label": "MV" },
+        { "id": "term:content:th", "slug": "content", "label": "Content" }
+      ],
+      "id": "tax:category:th"
+    },
+    {
+      "id": "tax:category:en",
+      "name": "category",
+      "label": "Categories",
+      "labelSingular": "Category",
+      "locale": "en",
+      "translationOf": "tax:category:th",
+      "terms": [
+        { "slug": "film-series", "label": "Films, Series, TV Drama", "translationOf": "term:film-series:th" },
+        { "slug": "short-film", "label": "Short Films", "translationOf": "term:short-film:th" },
+        { "slug": "commercial", "label": "Commercials, Brand Videos", "translationOf": "term:commercial:th" },
+        { "slug": "mv", "label": "Music Videos", "translationOf": "term:mv:th" },
+        { "slug": "content", "label": "Content", "translationOf": "term:content:th" }
       ]
     }
   ],
@@ -270,24 +287,62 @@
       "label": "เมนูหลัก",
       "items": [
         {
+          "id": "item:works:th",
           "type": "custom",
           "label": "ผลงาน",
           "url": "/#works"
         },
         {
+          "id": "item:services:th",
           "type": "custom",
           "label": "บริการ",
           "url": "/#services"
         },
         {
+          "id": "item:behind:th",
           "type": "custom",
           "label": "เบื้องหลัง",
           "url": "/#behind"
         },
         {
+          "id": "item:contact:th",
           "type": "custom",
           "label": "ติดต่อ",
           "url": "/#contact"
+        }
+      ],
+      "id": "menu:primary:th"
+    },
+    {
+      "id": "menu:primary:en",
+      "name": "primary",
+      "label": "Main menu",
+      "locale": "en",
+      "translationOf": "menu:primary:th",
+      "items": [
+        {
+          "type": "custom",
+          "label": "Work",
+          "url": "/#works",
+          "translationOf": "item:works:th"
+        },
+        {
+          "type": "custom",
+          "label": "Services",
+          "url": "/#services",
+          "translationOf": "item:services:th"
+        },
+        {
+          "type": "custom",
+          "label": "Behind",
+          "url": "/#behind",
+          "translationOf": "item:behind:th"
+        },
+        {
+          "type": "custom",
+          "label": "Contact",
+          "url": "/#contact",
+          "translationOf": "item:contact:th"
         }
       ]
     }
@@ -401,6 +456,126 @@
             }
           }
         }
+      },
+      {
+        "id": "idea-action-scene-en",
+        "slug": "idea-action-scene",
+        "status": "published",
+        "locale": "en",
+        "translationOf": "idea-action-scene",
+        "data": {
+          "title": "Idea for action scene",
+          "released": "2026-08-15T00:00:00.000Z",
+          "seconds": 21,
+          "video_url": "https://www.facebook.com/reel/2545791655908942/",
+          "excerpt": "An idea for an action scene: close-quarters fight choreography from the training room",
+          "featured_image": {
+            "$media": {
+              "file": "media/idea-action-scene.webp",
+              "alt": "Two actors rehearse a weapon parry on training mats"
+            }
+          }
+        }
+      },
+      {
+        "id": "dynamic-muaythai-ep01-en",
+        "slug": "dynamic-muaythai-ep01",
+        "status": "published",
+        "locale": "en",
+        "translationOf": "dynamic-muaythai-ep01",
+        "data": {
+          "title": "Dynamic Muay Thai EP.01",
+          "released": "2026-04-23T00:00:00.000Z",
+          "seconds": 56,
+          "video_url": "https://www.facebook.com/reel/988778803601109/",
+          "excerpt": "A video is more than moving images. It is the “language of the brand” speaking for you: sharp, clear and fierce in a way you can feel",
+          "featured_image": {
+            "$media": {
+              "file": "media/dynamic-muaythai-ep01.webp",
+              "alt": "Muay Thai sparring partners in the clinch at a boxing gym"
+            }
+          }
+        }
+      },
+      {
+        "id": "impact-en",
+        "slug": "impact",
+        "status": "published",
+        "locale": "en",
+        "translationOf": "impact",
+        "data": {
+          "title": "The Impact of Emotion",
+          "released": "2026-04-20T00:00:00.000Z",
+          "seconds": 78,
+          "video_url": "https://www.facebook.com/reel/4527923190866773/",
+          "excerpt": "We don’t just shoot. We create “moments” people remember. Every frame has rhythm, every scene has power and every story has meaning",
+          "featured_image": {
+            "$media": {
+              "file": "media/impact.webp",
+              "alt": "Two men face off beneath an expressway"
+            }
+          }
+        }
+      },
+      {
+        "id": "every-frame-en",
+        "slug": "every-frame",
+        "status": "published",
+        "locale": "en",
+        "translationOf": "every-frame",
+        "data": {
+          "title": "A Process Where We Control Every Frame",
+          "released": "2026-04-12T00:00:00.000Z",
+          "seconds": 66,
+          "video_url": "https://www.facebook.com/reel/1610593473530943/",
+          "excerpt": "What you see is no accident. This is what happens behind the camera, and this is our standard",
+          "featured_image": {
+            "$media": {
+              "file": "media/every-frame.webp",
+              "alt": "An actor in a low-light scene beside a brick wall"
+            }
+          }
+        }
+      },
+      {
+        "id": "workshop-en",
+        "slug": "workshop",
+        "status": "published",
+        "locale": "en",
+        "translationOf": "workshop",
+        "data": {
+          "title": "Workshop for Action Filmmakers",
+          "released": "2026-04-10T00:00:00.000Z",
+          "seconds": 25,
+          "video_url": "https://www.facebook.com/reel/962704059595610/",
+          "excerpt": "Behind every powerful scene is serious “hands-on” work. This workshop raises the bar for filmmakers",
+          "featured_image": {
+            "$media": {
+              "file": "media/workshop.webp",
+              "alt": "A stunt performer on wires flips in mid-air with a sword"
+            }
+          }
+        }
+      },
+      {
+        "id": "stories-become-weapons-en",
+        "slug": "stories-become-weapons",
+        "status": "published",
+        "locale": "en",
+        "translationOf": "stories-become-weapons",
+        "data": {
+          "title": "Where Stories Become Weapons",
+          "released": "2026-04-09T00:00:00.000Z",
+          "seconds": 60,
+          "video_url": "https://www.facebook.com/reel/1584021102897905/",
+          "excerpt": "Introducing Fight2Flim Production. Every frame is designed, every scene tells a story and every work is power driven by images",
+          "featured_image": {
+            "$media": {
+              "file": "media/stories-become-weapons.webp",
+              "alt": "An actor’s face layered over a tunnel of yellow light"
+            }
+          }
+        }
       }
     ],
     "home": [
@@ -495,6 +670,101 @@
           "contact_messenger": "https://m.me/Fight2Flim",
           "contact_email": "anothainath83@gmail.com",
           "contact_address": "316/36 ถ.อดุลยเดช ต.หมากแข้ง อ.เมือง จ.อุดรธานี 41000"
+        }
+      },
+      {
+        "id": "home-en",
+        "slug": "home",
+        "status": "published",
+        "locale": "en",
+        "translationOf": "home",
+        "data": {
+          "title": "Home",
+          "hero_heading": "Where stories become weapons",
+          "hero_text": "An action-focused crew making films, series, short films and commercials, in control of every frame",
+          "hero_button": "WATCH THE REEL",
+          "hit_heading": "If it doesn’t hit,\nwe don’t shoot.",
+          "hit_text": "We don’t just “shoot”. We “build experiences” that hit the audience where they feel it",
+          "works_heading": "Latest work",
+          "works_text": "Fresh clips from the set and the training room. Pick any clip on the timeline; its width is its real length",
+          "services_heading": "From idea to images that hit hard",
+          "services": [
+            {
+              "title": "Films, Series, TV Drama",
+              "text": "Long-form action and drama you “feel”, not just watch",
+              "image": {
+                "$media": {
+                  "file": "media/impact.webp",
+                  "alt": "Two men face off beneath an expressway"
+                }
+              },
+              "focus": 18
+            },
+            {
+              "title": "Short Films",
+              "text": "Intense storytelling in limited time that stays with the audience",
+              "image": {
+                "$media": {
+                  "file": "media/stories-become-weapons.webp",
+                  "alt": "An actor’s face layered over a tunnel of yellow light"
+                }
+              },
+              "focus": 62
+            },
+            {
+              "title": "Commercials, Brand Videos",
+              "text": "Cinematic commercials that speak your brand’s language",
+              "image": {
+                "$media": {
+                  "file": "media/dynamic-muaythai-ep01.webp",
+                  "alt": "Muay Thai sparring partners in the clinch at a boxing gym"
+                }
+              },
+              "focus": 41
+            },
+            {
+              "title": "Music Videos and Content",
+              "text": "Online content with full-scale visuals",
+              "image": {
+                "$media": {
+                  "file": "media/idea-action-scene.webp",
+                  "alt": "Two actors rehearse a weapon parry on training mats"
+                }
+              },
+              "focus": 86
+            }
+          ],
+          "behind_heading": "Every powerful scene starts with doing it for real",
+          "behind_text": "Wires, swords, crash mats and counting the beats until they land. We rehearse our own fight choreography and run our own workshops, so the force you see on screen is real",
+          "behind_image": {
+            "$media": {
+              "file": "media/workshop.webp",
+              "alt": "A stunt performer on wires flips in mid-air with a sword during a workshop"
+            }
+          },
+          "behind_points": [
+            {
+              "strong": "Fierce, intense",
+              "text": "serious in every dimension"
+            },
+            {
+              "strong": "Cinematic visuals",
+              "text": "at feature-film level"
+            },
+            {
+              "strong": "Action and drama",
+              "text": "you can feel"
+            },
+            {
+              "strong": "Clear mood & tone",
+              "text": "with a signature of our own"
+            }
+          ],
+          "contact_heading": "Got a story to tell? Let’s talk",
+          "contact_phone": "061 829 9998",
+          "contact_messenger": "https://m.me/Fight2Flim",
+          "contact_email": "anothainath83@gmail.com",
+          "contact_address": "316/36 Adulyadet Rd., Mak Khaeng, Mueang Udon Thani, Udon Thani 41000"
         }
       }
     ]

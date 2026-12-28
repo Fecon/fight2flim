@@ -1,11 +1,14 @@
 ---
 /* The edit timeline. theme.js reads each clip from its <li> data attributes. */
-import type { ContentEntry, TaxonomyTerm } from 'emdash';
+import type { ContentEntry } from 'emdash';
 import { Image } from 'emdash/ui';
 import type { Home, Work } from '../../emdash-env';
+import { localePath, ui, type Lang } from '../lib/i18n';
+import type { Clip } from '../lib/works';
 import Icon from './Icon.astro';
-interface Props { home: ContentEntry<Home>; works: ContentEntry<Work>[]; categories: TaxonomyTerm[] }
-const { home, works, categories } = Astro.props;
+interface Props { home: ContentEntry<Home>; works: Clip[]; categories: { slug: string; label: string }[]; lang: Lang }
+const { home, works, categories, lang } = Astro.props;
+const t = ui[lang];
 const slugsOf = (work: Work) => (work.terms?.category ?? []).map((term) => term.slug);
 /* a category without published clips has nothing to show, so it gets no button */
 const used = new Set(works.flatMap(({ data }) => slugsOf(data)));
@@ -21,8 +24,8 @@ const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > w
     </div>
 
     {filters.length > 0 && (
-      <div class="cats" id="cats" role="group" aria-label="หมวดหมู่ผลงาน">
-        <button type="button" data-cat="" aria-pressed="true">ทั้งหมด</button>
+      <div class="cats" id="cats" role="group" aria-label={t.categories}>
+        <button type="button" data-cat="" aria-pressed="true">{t.all}</button>
         {filters.map(({ slug, label }) => <button type="button" data-cat={slug} aria-pressed="false">{label}</button>)}
       </div>
     )}
@@ -30,7 +33,7 @@ const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > w
     <div class="desk">
       <div class="monitor" id="monitor">
         <div class="screen" id="screen"></div>
-        <button class="play" id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>เล่นคลิป</span></button>
+        <button class="play" id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>{t.play}</span></button>
       </div>
       <div class="info" id="info">
         <p class="meta"><time id="w-date"></time><span id="w-dur"></span></p>
@@ -41,9 +44,9 @@ const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > w
     </div>
 
     <div class="transport">
-      <button type="button" id="prev" aria-label="คลิปก่อนหน้า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5l-10 7 10 7zM5 5h2v14H5z"/></svg></button>
-      <button type="button" id="auto" aria-label="หยุดเลื่อนอัตโนมัติ"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M7 5h3v14H7zM14 5h3v14h-3z"/><path class="p2" d="M7 4l13 8-13 8z"/></svg></button>
-      <button type="button" id="next" aria-label="คลิปถัดไป"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l10 7-10 7zM17 5h2v14h-2z"/></svg></button>
+      <button type="button" id="prev" aria-label={t.prev}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5l-10 7 10 7zM5 5h2v14H5z"/></svg></button>
+      <button type="button" id="auto" aria-label={t.autoStop}><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M7 5h3v14H7zM14 5h3v14h-3z"/><path class="p2" d="M7 4l13 8-13 8z"/></svg></button>
+      <button type="button" id="next" aria-label={t.next}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l10 7-10 7zM17 5h2v14h-2z"/></svg></button>
       <span class="count" id="count"></span>
     </div>
 
@@ -51,7 +54,7 @@ const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > w
       <div class="track">
         <div class="ruler" id="ruler" aria-hidden="true"></div>
         <ol class="clips" id="clips">
-          {works.map(({ id, data }, i) => (
+          {works.map(({ slug, data }, i) => (
             <li
               data-title={data.title}
               data-date={bangkokDay.format(new Date(data.released))}
@@ -60,7 +63,7 @@ const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > w
               data-text={data.excerpt ?? ''}
               data-cats={JSON.stringify(slugsOf(data))}
               data-tall={isTall(data.featured_image) ? '' : undefined}
-            ><a href={`/works/${encodeURIComponent(id)}`}><Image image={data.featured_image} placeholder={false} loading={i < 8 ? 'eager' : 'lazy'} sizes="(min-width: 860px) 30vw, 320px" /></a></li>
+            ><a href={localePath(lang, `/works/${encodeURIComponent(slug)}`)}><Image image={data.featured_image} placeholder={false} loading={i < 8 ? 'eager' : 'lazy'} sizes="(min-width: 860px) 30vw, 320px" /></a></li>
           ))}
         </ol>
         <i class="head-line" id="playhead" aria-hidden="true"></i>
@@ -69,8 +72,8 @@ const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > w
   </div>
 
   <dialog id="player" aria-labelledby="p-title">
-    <div class="bar"><strong id="p-title"></strong><button type="button" id="p-close">ปิด</button></div>
+    <div class="bar"><strong id="p-title"></strong><button type="button" id="p-close">{t.close}</button></div>
     <div class="frame" id="p-frame"></div>
-    <p>ถ้าคลิปไม่ขึ้น <a id="p-link" target="_blank" rel="noopener"></a></p>
+    <p>{t.noClip} <a id="p-link" target="_blank" rel="noopener"></a></p>
   </dialog>
 </section>

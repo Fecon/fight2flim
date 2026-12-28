@@ -1,12 +1,16 @@
-/* "เพิ่มจากลิงก์" in the admin: turns a clip link into a draft in ผลงาน. */
+/* "เพิ่มจากลิงก์" in the admin: turns a clip link into a Thai and an English draft in ผลงาน. */
+import { env } from 'cloudflare:workers';
 import { definePlugin, PluginRouteError } from 'emdash';
 import { ClipError, clipKey, readClip, readCover } from './extract';
+import { langOf, translate, type Ai, type Words } from './translate';
 
 export interface ImportResult {
   id: string;
   title: string;
   source: string;
   existing: boolean;
+  /** the English draft, when the translation worked */
+  english?: { id: string; title: string };
   /** fields that hold a placeholder and need the editor's eye */
   check: string[];
 }
@@ -33,7 +37,7 @@ export function createPlugin() {
           const find = async (url: string): Promise<ImportResult | null> => {
             const id = clipKey(url)?.id;
             if (!id) return null;
-            const { items } = await content.list('works', { limit: 100 });
+            const { items } = await content.list('works', { limit: 100, where: { locale: 'th' } });
             const hit = items.find((w) => clipKey(String(w.data.video_url ?? ''))?.id === id);
             return hit ? { id: hit.id, title: String(hit.data.title), source: '', existing: true, check: [] } : null;
           };
@@ -44,10 +48,21 @@ export function createPlugin() {
             const clip = await readClip(link, get);
             const after = clipKey(link)?.id ? null : await find(clip.url); // share links reveal their clip only now
             if (after) return after;
-            const cover = await readCover(clip, get);
+
+            /* a failed translation never blocks the import: the clip then has its Thai draft only */
+            const words: Words = { ...(clip.title ? { title: clip.title } : {}), ...(clip.text ? { text: clip.text } : {}) };
+            const from = langOf(words), to = from === 'th' ? 'en' : 'th';
+            const [cover, translated] = await Promise.all([
+              readCover(clip, get),
+              clip.title || clip.text
+                ? translate((env as unknown as { AI: Ai }).AI, words, to).catch((error: unknown) => { ctx.log.warn(`clip not translated: ${String(error)}`); return null; })
+                : null,
+            ]);
+            const thai = (from === 'th' ? words : translated) ?? words;
+            const english = from === 'en' ? words : translated;
 
             const check: string[] = [];
-            const title = clip.title ?? `คลิปจาก ${clip.source}`;
+            const title = thai.title ?? `คลิปจาก ${clip.source}`;
             if (!clip.title) check.push('ชื่อคลิป: ไม่พบข้อความในคลิป ใส่ชื่อชั่วคราวไว้');
             else if (clip.source === 'Facebook') check.push('ชื่อคลิป: ใช้บรรทัดแรกของแคปชัน');
             if (!clip.released) check.push('วันที่ลงคลิป: ดึงไม่ได้ ใส่วันนี้ไว้');
@@ -55,18 +70,33 @@ export function createPlugin() {
             if (!clip.text) check.push('คำบรรยาย: ไม่พบ เว้นว่างไว้');
 
             check.push('หมวดหมู่: ยังไม่ได้เลือก');
+            if (translated) check.push(`คำแปล${to === 'en' ? 'อังกฤษ' : 'ไทย'}: AI แปลให้ ตรวจชื่อคนและชื่อเรื่องก่อนเผยแพร่`);
+            else if (clip.title || clip.text) check.push('คำแปล: แปลอัตโนมัติไม่สำเร็จ เพิ่มเองได้ที่ช่อง Translations ของผลงาน');
 
             const { mediaId } = await media.upload(`clip-${clipKey(clip.url)!.id}`, cover.type, cover.bytes);
             try {
-              const made = await content.create('works', {
-                title,
-                featured_image: { id: mediaId, provider: 'local', alt: title },
+              const released = clip.released ?? new Date().toISOString();
+              const fields = (name: string, text?: string) => ({
+                title: name,
+                featured_image: { id: mediaId, provider: 'local', alt: name },
                 video_url: clip.url,
-                released: clip.released ?? new Date().toISOString(),
+                released,
                 seconds: clip.seconds ?? 30,
-                ...(clip.text ? { excerpt: clip.text } : {}),
+                ...(text ? { excerpt: text } : {}),
               });
-              return { id: made.id, title, source: clip.source, existing: false, check };
+              const made = await content.create('works', fields(title, thai.text), { locale: 'th' });
+              const result: ImportResult = { id: made.id, title, source: clip.source, existing: false, check };
+              if (translated && english) {
+                const name = english.title ?? `Clip from ${clip.source}`;
+                try {
+                  const en = await content.create('works', fields(name, english.text), { locale: 'en', translationOf: made.id });
+                  result.english = { id: en.id, title: name };
+                } catch (error) {
+                  ctx.log.error(`English draft not created: ${String(error)}`);
+                  check.push('ฉบับอังกฤษ: สร้างไม่สำเร็จ เพิ่มเองได้ที่ช่อง Translations ของผลงาน');
+                }
+              }
+              return result;
             } catch (error) {
               await media.delete?.(mediaId).catch(() => {});
               throw error;
