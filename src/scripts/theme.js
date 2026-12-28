@@ -1,4 +1,5 @@
 /* Fight2Flim theme motion. No dependencies. */
+import { embedUrl, siteOf } from '../lib/video.js';
 {
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -288,18 +289,16 @@ const total = items.reduce((n, li) => n + +li.dataset.sec, 0);
 const HOLD = 7000;
 let now = -1, spent = 0, auto = !calm.matches, seen = false, held = false, tick = 0, clock = 0;
 
-const youtubeId = v => v.match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})(?![\w-])/)?.[1];
-const siteOf = v => youtubeId(v) ? 'YouTube' : 'Facebook';
 const clips = items.map((li, i) => {
-  const d = li.dataset, img = li.querySelector('img');
+  const d = li.dataset, img = li.querySelector('img'), page = li.querySelector('a').href;
   const b = document.createElement('button'), s = document.createElement('span');
   li.style.flexGrow = d.sec;
   b.type = 'button';
   b.setAttribute('aria-label', `${d.title} ${day(d.date, { dateStyle: 'long' })} ความยาว ${mmss(+d.sec)}`);
   s.textContent = day(d.date, { day: 'numeric', month: 'short' });
-  li.append(b); b.append(img, s);
+  b.append(img, s); li.replaceChildren(b);
   b.onclick = () => show(i);
-  return { ...d, tall: 'tall' in d, src: img.getAttribute('src'), srcset: img.srcset, alt: img.alt, li, b };
+  return { ...d, page, tall: 'tall' in d, src: img.getAttribute('src'), srcset: img.srcset, alt: img.alt, li, b };
 });
 for (let s = 0; s < total - 14; s += 30) {
   const m = document.createElement('span');
@@ -323,7 +322,7 @@ function show(i) {
 
   $('w-date').textContent = day(c.date, { dateStyle: 'long' }); $('w-date').dateTime = c.date;
   $('w-dur').textContent = mmss(+c.sec) + ' นาที';
-  $('w-title').textContent = c.title;
+  $('w-title').textContent = c.title; $('w-title').href = c.page;
   $('w-text').textContent = c.text;
   $('w-link').href = c.video; $('w-link').dataset.site = siteOf(c.video); $('w-link').lastElementChild.textContent = siteOf(c.video);
   $('count').textContent = `คลิป ${i + 1} จาก ${clips.length}`;
@@ -375,9 +374,7 @@ show(0); setAuto(auto);
 const player = $('player');
 $('play').onclick = () => {
   const c = clips[now], f = document.createElement('iframe');
-  const yt = youtubeId(c.video);
-  f.src = yt ? `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&playsinline=1`
-    : 'https://www.facebook.com/plugins/video.php?show_text=false&autoplay=true&href=' + encodeURIComponent(c.video);
+  f.src = embedUrl(c.video, true);
   f.referrerPolicy = 'strict-origin-when-cross-origin';
   f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   f.allowFullscreen = true; f.title = c.title;

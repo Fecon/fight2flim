@@ -8,9 +8,12 @@ import '../styles/theme.css';
 interface Props {
   title?: string;
   description?: string;
+  /** share image, full URL */
+  image?: string;
+  noindex?: boolean;
   content?: { collection: string; id: string; slug?: string | null };
 }
-const { title, description, content } = Astro.props;
+const { title, description, image, noindex, content } = Astro.props;
 
 const [settingsResult, menuResult] = await Promise.all([
   getSiteSettingsWithCacheHint(),
@@ -28,6 +31,8 @@ const facebook = settings?.social?.facebook?.trim();
 const facebookUrl = facebook && (/^https?:\/\//i.test(facebook) ? facebook : `https://www.facebook.com/${encodeURIComponent(facebook.replace(/^@/, ''))}`);
 
 const fullTitle = title ? `${title} | ${siteTitle}` : siteTitle;
+/* the Site URL setting, so every address the site answers on names the same page */
+const origin = new URL(settings?.url || Astro.url.origin).origin;
 const page = createPublicPageContext({
   Astro,
   kind: content ? 'content' : 'custom',
@@ -35,8 +40,10 @@ const page = createPublicPageContext({
   title: fullTitle,
   pageTitle: title ?? siteTitle,
   description: description || settings?.tagline || undefined,
-  canonical: new URL(Astro.url.pathname, Astro.url.origin).href,
-  image: new URL('/img/og.jpg', Astro.url.origin).href, // share cards need a full URL
+  canonical: noindex ? undefined : new URL(Astro.url.pathname, origin).href,
+  image: image ?? new URL('/img/og.jpg', origin).href, // share cards need a full URL
+  seo: { robots: noindex ? 'noindex' : 'index, follow, max-image-preview:large, max-video-preview:-1' },
+  siteUrl: origin,
   content,
   siteName: siteTitle,
 });
@@ -48,6 +55,10 @@ const page = createPublicPageContext({
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{fullTitle}</title>
 <EmDashHead page={page} />
+<meta property="og:locale" content="th_TH">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/img/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta name="theme-color" content="#07090d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -23,7 +23,7 @@
       "icon": "film-strip",
       "group": "คลิป",
       "sortOrder": 1,
-      "routable": false,
+      "urlPattern": "/works/{slug}",
       "dateField": "released",
       "admin": {
         "listColumns": [
@@ -33,7 +33,8 @@
       "supports": [
         "drafts",
         "revisions",
-        "search"
+        "search",
+        "seo"
       ],
       "fields": [
         {

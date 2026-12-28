@@ -1,10 +1,11 @@
 ---
 import type { ContentEntry } from 'emdash';
 import type { Home } from '../../emdash-env';
+import { intlPhone } from '../lib/seo';
 interface Props { home: ContentEntry<Home> }
 const { data, edit } = Astro.props.home;
 const phone = data.contact_phone?.trim();
-const tel = phone?.replace(/[^\d+]/g, '').replace(/^0/, '+66');
+const tel = intlPhone(phone);
 ---
 <section class="contact" id="contact">
   <div class="wrap">

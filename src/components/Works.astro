@@ -23,7 +23,7 @@ const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > w
       </div>
       <div class="info" id="info">
         <p class="meta"><time id="w-date"></time><span id="w-dur"></span></p>
-        <h3 id="w-title"></h3>
+        <h3><a id="w-title"></a></h3>
         <p id="w-text"></p>
         <a class="btn dark" id="w-link" target="_blank" rel="noopener"><Icon name="facebook" /><Icon name="youtube" /><span></span></a>
       </div>
@@ -40,7 +40,7 @@ const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > w
       <div class="track">
         <div class="ruler" id="ruler" aria-hidden="true"></div>
         <ol class="clips" id="clips">
-          {works.map(({ data }) => (
+          {works.map(({ id, data }) => (
             <li
               data-title={data.title}
               data-date={bangkokDay.format(new Date(data.released))}
@@ -48,7 +48,7 @@ const isTall = ({ width = 0, height = 0 }: Work['featured_image']) => height > w
               data-video={data.video_url}
               data-text={data.excerpt ?? ''}
               data-tall={isTall(data.featured_image) ? '' : undefined}
-            ><Image image={data.featured_image} placeholder={false} loading="eager" sizes="(min-width: 860px) 30vw, 320px" /></li>
+            ><a href={`/works/${encodeURIComponent(id)}`}><Image image={data.featured_image} placeholder={false} loading="eager" sizes="(min-width: 860px) 30vw, 320px" /></a></li>
           ))}
         </ol>
         <i class="head-line" id="playhead" aria-hidden="true"></i>

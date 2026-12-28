@@ -13,7 +13,7 @@ const services = data.services ?? [];
   <ul class="blades" {...edit.services}>
     {services.map((service, i) => (
       <li style={`--i:${i};--x:${service.focus ?? 50}%`}>
-        <Image image={service.image} alt="" placeholder={false} sizes="(min-width: 860px) 50vw, 100vw" />
+        <Image image={service.image} placeholder={false} sizes="(min-width: 860px) 50vw, 100vw" />
         <div>
           {/* each word stays whole when the heading wraps */}
           <h3>{service.title.trim().split(/\s+/).map((word, n) => <>{n > 0 && ' '}<span>{word}</span></>)}</h3>
