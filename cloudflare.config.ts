@@ -15,6 +15,12 @@ export default defineConfig({
       MEDIA: bindings.r2({ name: 'fight2flim-media' }),
       IMAGES: bindings.images(),
       EMDASH_ROOMS: bindings.durableObject({ worker: 'fight2flim', exportName: 'EmDashRoom' }),
+      /* sign-in emails through Resend; EmDash's built-in SMTP reads these names */
+      EMAIL_SMTP_HOST: bindings.text('smtp.resend.com'),
+      EMAIL_SMTP_PORT: bindings.text('465'),
+      EMAIL_SMTP_USER: bindings.text('resend'),
+      EMAIL_SMTP_FROM: bindings.text('Fight2Flim Production <noreply@fighttofilm.com>'),
+      EMAIL_SMTP_PASS: bindings.secret(), // Resend API key
     },
     exports: { EmDashRoom: exports.durableObject({ storage: 'sqlite' }) },
   },
