@@ -7,6 +7,8 @@ export default defineConfig({
     compatibilityDate: '2026-02-24',
     compatibilityFlags: ['nodejs_compat'],
     entrypoint: './src/worker.ts',
+    domains: ['fighttofilm.com', 'www.fighttofilm.com'],
+    workersDev: true, // temporary: set back to false once every admin has a passkey on fighttofilm.com
     triggers: [triggers.scheduled({ schedule: '* * * * *' })], // scheduled publishing
     env: {
       DB: bindings.d1({ name: 'fight2flim' }),
